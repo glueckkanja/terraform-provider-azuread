@@ -13,12 +13,6 @@ import (
 	"strings"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/common"
-	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/microsoft-graph/me/stable/me"
-	"github.com/hashicorp/go-azure-sdk/microsoft-graph/serviceprincipals/stable/serviceprincipal"
-	"github.com/hashicorp/go-azure-sdk/sdk/claims"
-	"github.com/hashicorp/go-azure-sdk/sdk/environments"
-
 	administrativeunits "github.com/glueckkanja/terraform-provider-azuread/internal/services/administrativeunits/client"
 	applications "github.com/glueckkanja/terraform-provider-azuread/internal/services/applications/client"
 	approleassignments "github.com/glueckkanja/terraform-provider-azuread/internal/services/approleassignments/client"
@@ -34,6 +28,11 @@ import (
 	synchronization "github.com/glueckkanja/terraform-provider-azuread/internal/services/synchronization/client"
 	userflows "github.com/glueckkanja/terraform-provider-azuread/internal/services/userflows/client"
 	users "github.com/glueckkanja/terraform-provider-azuread/internal/services/users/client"
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-sdk/microsoft-graph/me/stable/me"
+	"github.com/hashicorp/go-azure-sdk/microsoft-graph/serviceprincipals/stable/serviceprincipal"
+	"github.com/hashicorp/go-azure-sdk/sdk/claims"
+	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 )
 
 // Client contains the handles to all the specific Azure AD resource classes' respective clients
