@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/provider"
-	"github.com/glueckkanja/terraform-provider-azuread/internal/sdk" // nolint: typecheck
+	"github.com/glueckkanja/terraform-provider-azuread/internal/sdk"
 )
 
 // Packages in this list are deprecated and cannot be run due to breaking API changes
