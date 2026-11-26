@@ -17,7 +17,6 @@ func main() {
 	flag.Parse()
 
 	opts := &plugin.ServeOpts{
-		Debug:        false,
 		ProviderAddr: "registry.terraform.io/glueckkanja/azuread",
 		ProviderFunc: provider.AzureADProvider,
 	}
