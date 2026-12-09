@@ -1,3 +1,28 @@
+## 3.10.1 (Unreleased)
+
+Release of the `glueckkanja/azuread` fork. It contains upstream `hashicorp/terraform-provider-azuread` up to commit `e28ebe7bf` (after 3.10.0), so the upstream 3.9.0 and 3.10.0 entries below are part of this release. The fork's own changes are kept: the `registry.terraform.io/glueckkanja/azuread` provider address, `Eligible Member`/`Eligible Owner` access types and AppRole support (`resource_role_origin_id`) in `azuread_access_package_resource_package_association`, and the single display-name patch after creating `azuread_group`/`azuread_group_without_members`.
+
+BUG FIXES:
+
+* `azuread_access_package_resource_catalog_association` - fix `InvalidFilter` errors when waiting for the catalog association after creation ([#1979](https://github.com/hashicorp/terraform-provider-azuread/issues/1979))
+* provider: `authentication` - fix a panic when the service principal the provider runs as cannot be found while looking up its object ID ([#1942](https://github.com/hashicorp/terraform-provider-azuread/issues/1942))
+* provider: the `User-Agent` header now reports the provider release version instead of `dev` (fork adaptation of [#1863](https://github.com/hashicorp/terraform-provider-azuread/issues/1863))
+* `azuread_group` - fix a panic when creation is retried without the calling principal as an owner ([#1942](https://github.com/hashicorp/terraform-provider-azuread/issues/1942))
+* `azuread_group_without_members` - fix a panic when creation is retried without the calling principal as an owner ([#1942](https://github.com/hashicorp/terraform-provider-azuread/issues/1942))
+
+ENHANCEMENTS:
+
+* dependencies: `go` - update to `1.26.11` ([#1969](https://github.com/hashicorp/terraform-provider-azuread/issues/1969), [#1990](https://github.com/hashicorp/terraform-provider-azuread/issues/1990))
+* dependencies: `golang.org/x/crypto` - update to `v0.58.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `golang.org/x/mod` - update to `v0.42.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `golang.org/x/net` - update to `v0.62.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `golang.org/x/sync` - update to `v0.24.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `golang.org/x/sys` - update to `v0.49.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `golang.org/x/text` - update to `v0.43.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `golang.org/x/tools` - update to `v0.52.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `google.golang.org/protobuf` - update to `v1.36.12` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* provider: schema descriptions now match the documentation ([#1985](https://github.com/hashicorp/terraform-provider-azuread/issues/1985), [#1994](https://github.com/hashicorp/terraform-provider-azuread/issues/1994))
+
 ## 3.10.0 (September 24, 2026)
 
 ENHANCEMENTS:
