@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2026
+// Copyright (c) HashiCorp, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
 package resource
@@ -128,15 +128,6 @@ func runProviderCommandCreatePlan(ctx context.Context, t testing.T, wd *pluginte
 
 	fn := func() error {
 		return wd.CreatePlan(ctx)
-	}
-	return runProviderCommand(ctx, t, wd, factories, fn)
-}
-
-func runProviderCommandGenerateConfigAndCreatePlan(ctx context.Context, t testing.T, wd *plugintest.WorkingDir, factories *providerFactories, opts ...tfexec.PlanOption) error {
-	t.Helper()
-
-	fn := func() error {
-		return wd.CreatePlan(ctx, opts...)
 	}
 	return runProviderCommand(ctx, t, wd, factories, fn)
 }

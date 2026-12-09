@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package approleassignments
@@ -8,7 +8,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -27,7 +26,6 @@ import (
 
 func appRoleAssignmentResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages an app role assignment for a group, user or Service Principal. Can be used to grant admin consent for application permissions.",
 		CreateContext: appRoleAssignmentResourceCreate,
 		ReadContext:   appRoleAssignmentResourceRead,
 		DeleteContext: appRoleAssignmentResourceDelete,
@@ -40,11 +38,11 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateServicePrincipalIdAppRoleAssignedToID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -54,12 +52,13 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAppRoleAssignmentInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAppRoleAssignmentInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"app_role_id": {
-				Description:  "The ID of the app role to be assigned, or the default role ID `00000000-0000-0000-0000-000000000000`.",
+				Description:  "The ID of the app role to be assigned",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -67,7 +66,7 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"principal_object_id": {
-				Description:  "The object ID of the user, group or Service Principal to be assigned this app role. Supported object types are Users, Groups or Service Principals.",
+				Description:  "The object ID of the user, group or service principal to be assigned this app role",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -75,7 +74,7 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"resource_object_id": {
-				Description:  "The object ID of the Service Principal representing the resource.",
+				Description:  "The object ID of the service principal representing the resource",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -83,19 +82,19 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"principal_display_name": {
-				Description: "The display name of the principal to which the app role is assigned.",
+				Description: "The display name of the principal to which the app role is assigned",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"principal_type": {
-				Description: "The object type of the principal to which the app role is assigned.",
+				Description: "The object type of the principal to which the app role is assigned",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"resource_display_name": {
-				Description: "The display name of the application representing the resource.",
+				Description: "The display name of the application representing the resource",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -146,11 +145,11 @@ func appRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceD
 	}
 
 	if appRoleAssignment.Id == nil || *appRoleAssignment.Id == "" {
-		return tf.ErrorDiagF(errors.New("the ID returned for app role assignment is nil"), "Bad API response")
+		return tf.ErrorDiagF(errors.New("ID returned for app role assignment is nil"), "Bad API response")
 	}
 
 	if appRoleAssignment.ResourceId.IsNull() || appRoleAssignment.ResourceId.GetOrZero() == "" {
-		return tf.ErrorDiagF(errors.New("resource ID returned for app role assignment is nil"), "Bad API response")
+		return tf.ErrorDiagF(errors.New("Resource ID returned for app role assignment is nil"), "Bad API response")
 	}
 
 	id := stable.NewServicePrincipalIdAppRoleAssignedToID(appRoleAssignment.ResourceId.GetOrZero(), pointer.From(appRoleAssignment.Id))

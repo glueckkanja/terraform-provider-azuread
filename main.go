@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package main
@@ -17,6 +17,7 @@ func main() {
 	flag.Parse()
 
 	opts := &plugin.ServeOpts{
+		Debug:        false,
 		ProviderAddr: "registry.terraform.io/glueckkanja/azuread",
 		ProviderFunc: provider.AzureADProvider,
 	}

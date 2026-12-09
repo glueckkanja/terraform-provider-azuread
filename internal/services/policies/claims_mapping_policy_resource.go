@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package policies
@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -23,7 +22,6 @@ import (
 
 func claimsMappingPolicyResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a Claims Mapping Policy within Azure Active Directory.",
 		CreateContext: claimsMappingPolicyResourceCreate,
 		ReadContext:   claimsMappingPolicyResourceRead,
 		UpdateContext: claimsMappingPolicyResourceUpdate,
@@ -38,11 +36,11 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidatePolicyClaimsMappingPolicyID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -52,12 +50,13 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceClaimsMappingPolicyInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceClaimsMappingPolicyInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"definition": {
-				Description: "The claims mapping policy. This is a JSON formatted string, for which the [`jsonencode()`](https://developer.hashicorp.com/terraform/language/functions/jsonencode) function can be used.",
+				Description: "A string collection containing a JSON string that defines the rules and settings for this policy",
 				Type:        pluginsdk.TypeList,
 				Required:    true,
 				Elem: &pluginsdk.Schema{
@@ -67,7 +66,7 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 			},
 
 			"display_name": {
-				Description:  "The display name for this Claims Mapping Policy.",
+				Description:  "Display name for this policy",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,

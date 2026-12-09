@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -26,7 +25,6 @@ import (
 
 func directoryRoleMemberResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a single directory role membership (assignment) within Azure Active Directory.",
 		CreateContext: directoryRoleMemberResourceCreate,
 		ReadContext:   directoryRoleMemberResourceRead,
 		DeleteContext: directoryRoleMemberResourceDelete,
@@ -39,11 +37,11 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryRoleIdMemberID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -53,6 +51,7 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceDirectoryRoleMemberInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceDirectoryRoleMemberInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
@@ -60,7 +59,7 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"role_object_id": {
-				Description:  "The object ID of the directory role you want to add the member to.",
+				Description:  "The object ID of the directory role",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ForceNew:     true,
@@ -68,7 +67,7 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 			},
 
 			"member_object_id": {
-				Description:  "The object ID of the principal you want to add as a member to the directory role. Supported object types are Users, Groups or Service Principals.",
+				Description:  "The object ID of the member",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ForceNew:     true,

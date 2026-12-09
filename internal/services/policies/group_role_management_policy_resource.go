@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package policies
@@ -93,10 +93,6 @@ func (r GroupRoleManagementPolicyResource) ResourceType() string {
 	return "azuread_group_role_management_policy"
 }
 
-func (r GroupRoleManagementPolicyResource) Description() string {
-	return "Manage a role policy for an Azure AD group."
-}
-
 func (r GroupRoleManagementPolicyResource) ModelObject() interface{} {
 	return &GroupRoleManagementPolicyModel{}
 }
@@ -104,7 +100,7 @@ func (r GroupRoleManagementPolicyResource) ModelObject() interface{} {
 func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"group_id": {
-			Description:  "The ID of the Azure AD group for which the policy applies.",
+			Description:  "ID of the group to which this policy is assigned",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -112,7 +108,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 		},
 
 		"role_id": {
-			Description:  "The type of assignment this policy covers.",
+			Description:  "The ID of the role of this policy to the group",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -120,7 +116,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 		},
 
 		"eligible_assignment_rules": {
-			Description: "The rules for eligible assignment of the policy.",
+			Description: "The rules for eligible assignment of the policy",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Computed:    true,
@@ -128,14 +124,14 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"expiration_required": {
-						Description: "Whether an assignment must have an expiry date. `false` allows permanent assignment.",
+						Description: "Must the assignment have an expiry date",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
 					},
 
 					"expire_after": {
-						Description:  "The maximum length of time an assignment can be valid, as an ISO8601 duration.",
+						Description:  "The duration after which assignments expire",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true,
@@ -146,7 +142,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 		},
 
 		"active_assignment_rules": {
-			Description: "The rules for active assignment of the policy.",
+			Description: "The rules for active assignment of the policy",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Computed:    true,
@@ -154,14 +150,14 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"expiration_required": {
-						Description: "Whether an assignment must have an expiry date. `false` allows permanent assignment.",
+						Description: "Must the assignment have an expiry date",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
 					},
 
 					"expire_after": {
-						Description:  "The maximum length of time an assignment can be valid, as an ISO8601 duration.",
+						Description:  "The duration after which assignments expire",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true,
@@ -169,21 +165,21 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 					},
 
 					"require_multifactor_authentication": {
-						Description: "Whether multi-factor authentication is required to create new assignments.",
+						Description: "Whether multi-factor authentication is required to make an assignment",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
 					},
 
 					"require_justification": {
-						Description: "Whether a justification is required to create new assignments.",
+						Description: "Whether a justification is required to make an assignment",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
 					},
 
 					"require_ticket_info": {
-						Description: "Whether ticket information is required to create new assignments.",
+						Description: "Whether ticket information is required to make an assignment",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
@@ -193,7 +189,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 		},
 
 		"activation_rules": {
-			Description: "The activation rules of the policy.",
+			Description: "The activation rules of the policy",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Computed:    true,
@@ -201,7 +197,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"maximum_duration": {
-						Description: "The maximum length of time an activated role can be valid, in an ISO8601 Duration format (e.g. `PT8H`).",
+						Description: "The time after which the an activation can be valid for",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						Computed:    true,
@@ -214,14 +210,14 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 					},
 
 					"require_approval": {
-						Description: "Whether approval is required for activation. If `true` an `approval_stage` block must be provided.",
+						Description: "Whether an approval is required for activation",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
 					},
 
 					"approval_stage": {
-						Description: "The approval stages for the activation.",
+						Description: "The approval stages for the activation",
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Computed:    true,
@@ -229,21 +225,21 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"primary_approver": {
-									Description: "The IDs of the users or groups who can approve the activation.",
+									Description: "The IDs of the users or groups who can approve the activation",
 									Type:        pluginsdk.TypeSet,
 									Required:    true,
 									MinItems:    1,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"object_id": {
-												Description:  "The ID of the object which will act as an approver.",
+												Description:  "The ID of the object to act as an approver",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ValidateFunc: validation.IsUUID,
 											},
 
 											"type": {
-												Description:  "The type of object acting as an approver.",
+												Description:  "The type of object acting as an approver",
 												Type:         pluginsdk.TypeString,
 												Optional:     true,
 												ValidateFunc: validation.StringInSlice([]string{"singleUser", "groupMembers"}, false),
@@ -256,16 +252,16 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 					},
 
 					"required_conditional_access_authentication_context": {
-						Description:   "The Entra ID Conditional Access context that must be present for activation (e.g. `c1`).",
+						Description:   "Whether a conditional access context is required during activation",
 						Type:          pluginsdk.TypeString,
 						Optional:      true,
 						Computed:      true,
-						ValidateFunc:  validation.StringIsNotEmpty,
 						ConflictsWith: []string{"activation_rules.0.require_multifactor_authentication"},
+						ValidateFunc:  validation.StringIsNotEmpty,
 					},
 
 					"require_multifactor_authentication": {
-						Description:   "Whether multi-factor authentication is required to activate the role.",
+						Description:   "Whether multi-factor authentication is required during activation",
 						Type:          pluginsdk.TypeBool,
 						Optional:      true,
 						Computed:      true,
@@ -273,14 +269,14 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 					},
 
 					"require_justification": {
-						Description: "Whether a justification is required during activation of the role.",
+						Description: "Whether a justification is required during activation",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
 					},
 
 					"require_ticket_info": {
-						Description: "Whether ticket information is required during activation of the role.",
+						Description: "Whether ticket information is required during activation",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Computed:    true,
@@ -290,7 +286,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 		},
 
 		"notification_rules": {
-			Description: "The notification rules of the policy.",
+			Description: "The notification rules of the policy",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Computed:    true,
@@ -298,7 +294,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"active_assignments": {
-						Description: "Notifications about active assignments.",
+						Description: "Notifications about active assignments",
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Computed:    true,
@@ -308,7 +304,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 						},
 					},
 					"eligible_activations": {
-						Description: "Notifications about activations of eligible assignments.",
+						Description: "Notifications about activations of eligible assignments",
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Computed:    true,
@@ -318,7 +314,7 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 						},
 					},
 					"eligible_assignments": {
-						Description: "Notifications about eligible assignments.",
+						Description: "Notifications about eligible assignments",
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Computed:    true,
@@ -336,13 +332,13 @@ func (r GroupRoleManagementPolicyResource) Arguments() map[string]*pluginsdk.Sch
 func (r GroupRoleManagementPolicyResource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"display_name": {
-			Description: "The display name of this policy.",
+			Description: "The display name of the policy",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"description": {
-			Description: "The description of this policy.",
+			Description: "Description of the policy",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
@@ -714,7 +710,9 @@ func buildPolicyForUpdate(metadata *sdk.ResourceMetaData, policy *stable.Unified
 		updatedRules = append(updatedRules, rule)
 	}
 
-	if metadata.ResourceData.HasChanges("active_assignment_rules.0.require_multifactor_authentication", "active_assignment_rules.0.require_justification") {
+	if metadata.ResourceData.HasChange("active_assignment_rules.0.require_multifactor_authentication") ||
+		metadata.ResourceData.HasChange("active_assignment_rules.0.require_justification") {
+
 		enabledRules := make([]string, 0)
 		if model.ActiveAssignmentRules[0].RequireMultiFactorAuth {
 			enabledRules = append(enabledRules, "MultiFactorAuthentication")
@@ -738,7 +736,9 @@ func buildPolicyForUpdate(metadata *sdk.ResourceMetaData, policy *stable.Unified
 		updatedRules = append(updatedRules, rule)
 	}
 
-	if metadata.ResourceData.HasChanges("active_assignment_rules.0.expiration_required", "active_assignment_rules.0.expire_after") {
+	if metadata.ResourceData.HasChange("active_assignment_rules.0.expiration_required") ||
+		metadata.ResourceData.HasChange("active_assignment_rules.0.expire_after") {
+
 		rule := stable.UnifiedRoleManagementPolicyExpirationRule{
 			Id:                   pointer.To("Expiration_Admin_Assignment"),
 			IsExpirationRequired: nullable.Value(model.ActiveAssignmentRules[0].ExpirationRequired),
@@ -765,7 +765,9 @@ func buildPolicyForUpdate(metadata *sdk.ResourceMetaData, policy *stable.Unified
 		updatedRules = append(updatedRules, rule)
 	}
 
-	if metadata.ResourceData.HasChanges("activation_rules.0.require_approval", "activation_rules.0.approval_stage") {
+	if metadata.ResourceData.HasChange("activation_rules.0.require_approval") ||
+		metadata.ResourceData.HasChange("activation_rules.0.approval_stage") {
+
 		rule := stable.UnifiedRoleManagementPolicyApprovalRule{
 			Id: pointer.To("Approval_EndUser_Assignment"),
 			Setting: &stable.ApprovalSettings{
@@ -829,7 +831,10 @@ func buildPolicyForUpdate(metadata *sdk.ResourceMetaData, policy *stable.Unified
 		updatedRules = append(updatedRules, rule)
 	}
 
-	if metadata.ResourceData.HasChanges("activation_rules.0.require_multifactor_authentication", "activation_rules.0.require_justification", "activation_rules.0.require_ticket_info") {
+	if metadata.ResourceData.HasChange("activation_rules.0.require_multifactor_authentication") ||
+		metadata.ResourceData.HasChange("activation_rules.0.require_justification") ||
+		metadata.ResourceData.HasChange("activation_rules.0.require_ticket_info") {
+
 		enabledRules := make([]string, 0)
 		if model.ActivationRules[0].RequireMultiFactorAuth {
 			enabledRules = append(enabledRules, "MultiFactorAuthentication")
@@ -971,7 +976,7 @@ func flattenNotificationSettings(rule stable.UnifiedRoleManagementPolicyNotifica
 func notificationRuleSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"admin_notifications": {
-			Description: "Admin notification settings.",
+			Description: "Admin notification settings",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Computed:    true,
@@ -981,7 +986,7 @@ func notificationRuleSchema() map[string]*pluginsdk.Schema {
 			},
 		},
 		"approver_notifications": {
-			Description: "Approver notification settings.",
+			Description: "Approver notification settings",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Computed:    true,
@@ -991,7 +996,7 @@ func notificationRuleSchema() map[string]*pluginsdk.Schema {
 			},
 		},
 		"assignee_notifications": {
-			Description: "Assignee notification settings.",
+			Description: "Assignee notification settings",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Computed:    true,
@@ -1006,18 +1011,18 @@ func notificationRuleSchema() map[string]*pluginsdk.Schema {
 func notificationSettingsSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"notification_level": {
-			Description:  "What level of notifications should be sent.",
+			Description:  "What level of notifications are sent",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice([]string{"All", "Critical"}, false),
 		},
 		"default_recipients": {
-			Description: "Whether the default recipients should receive these notifications.",
+			Description: "Whether the default recipients are notified",
 			Type:        pluginsdk.TypeBool,
 			Required:    true,
 		},
 		"additional_recipients": {
-			Description: "A list of additional email addresses that will receive these notifications.",
+			Description: "The additional recipients to notify",
 			Type:        pluginsdk.TypeSet,
 			Optional:    true,
 			Computed:    true,

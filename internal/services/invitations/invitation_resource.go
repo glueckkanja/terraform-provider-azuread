@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package invitations
@@ -28,7 +28,6 @@ import (
 
 func invitationResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages an invitation of a guest user within Azure Active Directory.",
 		CreateContext: invitationResourceCreate,
 		ReadContext:   invitationResourceRead,
 		DeleteContext: invitationResourceDelete,
@@ -41,7 +40,7 @@ func invitationResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"redirect_url": {
-				Description:  "The URL that the user should be redirected to once the invitation is redeemed.",
+				Description:  "The URL that the user should be redirected to once the invitation is redeemed",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -49,7 +48,7 @@ func invitationResource() *pluginsdk.Resource {
 			},
 
 			"user_email_address": {
-				Description:  "The email address of the user being invited.",
+				Description:  "The email address of the user being invited",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -57,7 +56,7 @@ func invitationResource() *pluginsdk.Resource {
 			},
 
 			"user_display_name": {
-				Description:  "The display name of the user being invited.",
+				Description:  "The display name of the user being invited",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ForceNew:     true,
@@ -65,7 +64,7 @@ func invitationResource() *pluginsdk.Resource {
 			},
 
 			"message": {
-				Description: "A `message` block, which configures the message being sent to the invited user. If this block is omitted, no message will be sent.",
+				Description: "Customize the message sent to the invited user",
 				Type:        pluginsdk.TypeList,
 				Optional:    true,
 				ForceNew:    true,
@@ -73,7 +72,7 @@ func invitationResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"additional_recipients": {
-							Description: "Email addresses of additional recipients the invitation message should be sent to. Only 1 additional recipient is currently supported by Azure.",
+							Description: "Email addresses of additional recipients the invitation message should be sent to",
 							Type:        pluginsdk.TypeList,
 							Optional:    true,
 							MaxItems:    1,
@@ -84,26 +83,26 @@ func invitationResource() *pluginsdk.Resource {
 						},
 
 						"body": {
-							Description:   "Customized message body you want to send if you don't want to send the default message.",
+							Description:   "Customized message body you want to send if you don't want to send the default message",
 							Type:          pluginsdk.TypeString,
 							Optional:      true,
-							ValidateFunc:  validation.StringIsNotEmpty,
 							ConflictsWith: []string{"message.0.language"},
+							ValidateFunc:  validation.StringIsNotEmpty,
 						},
 
 						"language": {
-							Description:   "The language you want to send the default message in. The value specified must be in ISO 639 format.",
+							Description:   "The language you want to send the default message in",
 							Type:          pluginsdk.TypeString,
 							Optional:      true,
-							ValidateFunc:  validation.ISO639Language,
 							ConflictsWith: []string{"message.0.body"},
+							ValidateFunc:  validation.ISO639Language,
 						},
 					},
 				},
 			},
 
 			"user_type": {
-				Description:  "The user type of the user being invited. Only Global Administrators can invite users as members.",
+				Description:  "The user type of the user being invited",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ForceNew:     true,
@@ -112,13 +111,13 @@ func invitationResource() *pluginsdk.Resource {
 			},
 
 			"redeem_url": {
-				Description: "The URL the user can use to redeem their invitation.",
+				Description: "The URL the user can use to redeem their invitation",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"user_id": {
-				Description: "Object ID of the invited user.",
+				Description: "Object ID of the invited user",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -156,20 +155,20 @@ func invitationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, me
 	}
 
 	if invite.Id == nil || *invite.Id == "" {
-		return tf.ErrorDiagF(errors.New("bad API response"), "Object ID returned for invitation is nil/empty")
+		return tf.ErrorDiagF(errors.New("Bad API response"), "Object ID returned for invitation is nil/empty")
 	}
 
-	d.SetId(*invite.Id) // azignore:AZR001 - the SDK has no ID type for invitations and this ID is never parsed
+	d.SetId(*invite.Id)
 
 	if invite.InvitedUser == nil || invite.InvitedUser.Id == nil || *invite.InvitedUser.Id == "" {
-		return tf.ErrorDiagF(errors.New("bad API response"), "Invited user object ID returned for invitation is nil/empty")
+		return tf.ErrorDiagF(errors.New("Bad API response"), "Invited user object ID returned for invitation is nil/empty")
 	}
 
 	userId := stable.NewUserID(*invite.InvitedUser.Id)
 	d.Set("user_id", userId.UserId)
 
 	if invite.InviteRedeemUrl.GetOrZero() == "" {
-		return tf.ErrorDiagF(errors.New("bad API response"), "Redeem URL returned for invitation is nil/empty")
+		return tf.ErrorDiagF(errors.New("Bad API response"), "Redeem URL returned for invitation is nil/empty")
 	}
 	d.Set("redeem_url", invite.InviteRedeemUrl.GetOrZero())
 

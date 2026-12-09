@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -6,8 +6,8 @@ package directoryroles
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -23,8 +23,6 @@ import (
 
 func customDirectoryRoleResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Manages a Custom Directory Role within Azure Active Directory.\n\n" +
-			"This resource is for managing custom directory roles. For management of built-in roles, see the [azuread_directory_role](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/directory_role) resource.",
 		CreateContext: customDirectoryRoleResourceCreate,
 		UpdateContext: customDirectoryRoleResourceUpdate,
 		ReadContext:   customDirectoryRoleResourceRead,
@@ -39,11 +37,11 @@ func customDirectoryRoleResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateRoleManagementDirectoryRoleDefinitionID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -53,31 +51,32 @@ func customDirectoryRoleResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceCustomDirectoryRoleInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceCustomDirectoryRoleInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name of the custom directory role.",
+				Description:  "The display name of the custom directory role",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"enabled": {
-				Description: "Whether the role is enabled for assignment.",
+				Description: "Indicates whether the role is enabled for assignment",
 				Type:        pluginsdk.TypeBool,
 				Required:    true,
 			},
 
 			"permissions": {
-				Description: "List of permissions that are included in the custom directory role.",
+				Description: "List of permissions that are included in the custom directory role",
 				Type:        pluginsdk.TypeSet,
 				Required:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"allowed_resource_actions": {
-							Description: "A set of tasks that can be performed on a resource. For more information, see the [Permissions Reference](https://learn.microsoft.com/azure/active-directory/roles/permissions-reference) documentation.",
+							Description: "Set of tasks that can be performed on a resource",
 							Type:        pluginsdk.TypeSet,
 							Required:    true,
 							Elem: &pluginsdk.Schema{
@@ -90,31 +89,32 @@ func customDirectoryRoleResource() *pluginsdk.Resource {
 			},
 
 			"version": {
-				Description:  "The version of the role definition. This can be any arbitrary string.",
+				Description:  "The version of the role definition.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringLenBetween(1, 128),
 			},
 
 			"description": {
-				Description: "The description of the custom directory role.",
+				Description: "The description of the custom directory role",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},
 
 			"template_id": {
-				Description: "Custom template identifier that is typically used if one needs an identifier to be the same across different directories.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				Computed:    true,
+				Description:  "Custom template identifier that is typically used if one needs an identifier to be the same across different directories.",
+				Type:         pluginsdk.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validation.IsUUID,
+
 				// The template ID _can_ technically be changed but doing so mutates the role ID - essentially
 				// causing the equivalent of a ForceNew by the API :/
-				ForceNew:     true,
-				ValidateFunc: validation.IsUUID,
+				ForceNew: true,
 			},
 
 			"object_id": {
-				Description: "The object ID of the custom directory role.",
+				Description: "The object ID of the directory role",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -227,7 +227,7 @@ func customDirectoryRoleResourceDelete(ctx context.Context, d *pluginsdk.Resourc
 	resp, err := client.GetDirectoryRoleDefinition(ctx, *id, directoryroledefinition.DefaultGetDirectoryRoleDefinitionOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
-			return tf.ErrorDiagPathF(errors.New("the Custom Directory Role was not found"), "id", "Retrieving %s", id)
+			return tf.ErrorDiagPathF(fmt.Errorf("Custom Directory Role was not found"), "id", "Retrieving %s", id)
 		}
 		return tf.ErrorDiagPathF(err, "id", "Retrieving %s", id)
 	}

@@ -510,10 +510,6 @@ func (b *RefinementBuilder) StringPrefixFull(prefix string) *RefinementBuilder {
 	return b
 }
 
-func (b *RefinementBuilder) currentRefinement() unknownValRefinement {
-	return b.wip
-}
-
 // NewValue completes the refinement process by constructing a new value
 // that is guaranteed to meet all of the previously-specified refinements.
 //
@@ -526,31 +522,27 @@ func (b *RefinementBuilder) currentRefinement() unknownValRefinement {
 // refinements have reduced the range to a single exact value then the result
 // might be that known value.
 func (b *RefinementBuilder) NewValue() (ret Value) {
-	return refinedValue(b.orig.WithMarks(b.marks), b.wip)
-}
+	defer func() {
+		// Regardless of how we return, the new value should have the same
+		// marks as our original value.
+		ret = ret.WithMarks(b.marks)
+	}()
 
-func refinedValue(origVal Value, refinement unknownValRefinement) Value {
-	if origVal.IsMarked() {
-		v, marks := origVal.Unmark()
-		return refinedValue(v, refinement).WithMarks(marks)
+	if b.orig.IsKnown() || b.orig == DynamicVal {
+		return b.orig
 	}
-
-	if origVal.IsKnown() || refinement == nil || origVal == DynamicVal {
-		return origVal
-	}
-	nestedMarks := origVal.unknownValueNestedMarks()
 
 	// We have a few cases where the value has been refined enough that we now
 	// know exactly what the value is, or at least we can produce a more
 	// detailed approximation of it.
-	switch refinement.null() {
+	switch b.wip.null() {
 	case tristateTrue:
 		// There is only one null value of each type so this is now known.
-		return NullVal(origVal.Type())
+		return NullVal(b.orig.Type())
 	case tristateFalse:
 		// If we know it's definitely not null then we might have enough
 		// information to construct a known, non-null value.
-		if rfn, ok := refinement.(*refinementNumber); ok {
+		if rfn, ok := b.wip.(*refinementNumber); ok {
 			// If both bounds are inclusive and equal then our value can
 			// only be the same number as the bounds.
 			if rfn.maxInc && rfn.minInc {
@@ -561,12 +553,12 @@ func refinedValue(origVal Value, refinement unknownValRefinement) Value {
 					}
 				}
 			}
-		} else if rfn, ok := refinement.(*refinementCollection); ok {
+		} else if rfn, ok := b.wip.(*refinementCollection); ok {
 			// If both of the bounds are equal then we know the length is
 			// the same number as the bounds.
 			if rfn.minLen == rfn.maxLen {
 				knownLen := rfn.minLen
-				ty := origVal.Type()
+				ty := b.orig.Type()
 				if knownLen == 0 {
 					// If we know the length is zero then we can construct
 					// a known value of any collection kind.
@@ -585,7 +577,7 @@ func refinedValue(origVal Value, refinement unknownValRefinement) Value {
 					elems := make([]Value, knownLen)
 					unk := UnknownVal(ty.ElementType())
 					for i := range elems {
-						elems[i] = unk.WithMarks(nestedMarks)
+						elems[i] = unk
 					}
 					return ListVal(elems)
 				} else if ty.IsSetType() && knownLen == 1 {
@@ -593,33 +585,15 @@ func refinedValue(origVal Value, refinement unknownValRefinement) Value {
 					// know the one element can't possibly coalesce with
 					// anything else and so we can create a known set with
 					// an unknown element.
-					return SetVal([]Value{UnknownVal(ty.ElementType()).WithMarks(nestedMarks)})
+					return SetVal([]Value{UnknownVal(ty.ElementType())})
 				}
 			}
 		}
 	}
 
-	if !refinementIsUseful(refinement) {
-		refinement = nil
-	}
-	if origVal.ty.IsSetType() {
-		// Set elements cannot retain their own separate marks and so they
-		// always aggregate up onto the set itself. We'll mimick that here
-		// even when we're dealing with an unknown set, just to give a more
-		// realistic result.
-		return Value{
-			ty: origVal.ty,
-			v: &unknownType{
-				refinement: refinement,
-			},
-		}.WithMarks(nestedMarks)
-	}
 	return Value{
-		ty: origVal.ty,
-		v: &unknownType{
-			refinement:  refinement,
-			nestedMarks: nestedMarks,
-		},
+		ty: b.orig.ty,
+		v:  &unknownType{refinement: b.wip},
 	}
 }
 
@@ -713,21 +687,13 @@ func (r *refinementNumber) assertConsistentBounds() {
 		return // If only one bound is constrained then there's nothing to be inconsistent with
 	}
 	var ok Value
-	if r.minInc && r.maxInc {
-		ok = r.min.LessThanOrEqualTo(r.max)
-	} else {
+	if r.minInc != r.maxInc {
 		ok = r.min.LessThan(r.max)
+	} else {
+		ok = r.min.LessThanOrEqualTo(r.max)
 	}
 	if ok.IsKnown() && ok.False() {
-		minIncStr := ">"
-		if r.minInc {
-			minIncStr = ">="
-		}
-		maxIncStr := "<"
-		if r.maxInc {
-			maxIncStr = "<="
-		}
-		panic(fmt.Sprintf("numeric bounds %s%#v && %s%#v exclude all values", minIncStr, r.min, maxIncStr, r.max))
+		panic(fmt.Sprintf("number lower bound %#v is greater than upper bound %#v", r.min, r.max))
 	}
 }
 
@@ -820,22 +786,3 @@ type tristateBool rune
 const tristateTrue tristateBool = 'T'
 const tristateFalse tristateBool = 'F'
 const tristateUnknown tristateBool = 0
-
-func refinementIsUseful(r unknownValRefinement) bool {
-	switch r := r.(type) {
-	case nil:
-		return false
-	case *refinementNullable:
-		return r.isNull != tristateUnknown
-	case *refinementString:
-		return r.isNull != tristateUnknown || r.prefix != ""
-	case *refinementNumber:
-		return r.isNull != tristateUnknown || (r.max != NilVal && r.max.IsKnown()) || (r.min != NilVal && r.min.IsKnown())
-	case *refinementCollection:
-		return r.isNull != tristateUnknown || r.minLen != 0 || r.maxLen != math.MaxInt
-	default:
-		// Should not get here because this should be extended for any new
-		// refinement type.
-		panic(fmt.Sprintf("refinementIsUseful doesn't support %T", r))
-	}
-}

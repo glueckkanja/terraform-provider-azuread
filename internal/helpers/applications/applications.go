@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -90,11 +90,14 @@ func FlattenAppRoleIDs(in *[]stable.AppRole) map[string]string {
 
 func FlattenAppRoles(in *[]stable.AppRole) (result []map[string]interface{}) {
 	if in == nil {
-		return []map[string]interface{}{}
+		return //nolint:nakedret
 	}
 
 	for _, role := range *in {
-		roleId := pointer.From(role.Id)
+		roleId := ""
+		if role.Id != nil {
+			roleId = *role.Id
+		}
 
 		allowedMemberTypes := make([]interface{}, 0)
 		if v := role.AllowedMemberTypes; v != nil {
@@ -194,7 +197,7 @@ func FlattenOAuth2PermissionScopeIDs(in *[]stable.PermissionScope) map[string]st
 
 func FlattenOAuth2PermissionScopes(in *[]stable.PermissionScope) (result []map[string]interface{}) {
 	if in == nil {
-		return []map[string]interface{}{}
+		return //nolint:nakedret
 	}
 
 	for _, p := range *in {

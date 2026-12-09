@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -22,7 +22,6 @@ import (
 
 func accessPackageCatalogRoleDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Gets information about an access package catalog role.",
 		ReadContext: accessPackageCatalogRoleDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -31,31 +30,31 @@ func accessPackageCatalogRoleDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name of the role.",
+				Description:  "The display name of the catalog role",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
 				ExactlyOneOf: []string{"display_name", "object_id"},
+				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"object_id": {
-				Description:  "The object ID of the role.",
+				Description:  "The object ID of the catalog role",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
-				ValidateFunc: validation.IsUUID,
 				ExactlyOneOf: []string{"display_name", "object_id"},
+				ValidateFunc: validation.IsUUID,
 			},
 
 			"description": {
-				Description: "The description of the role.",
+				Description: "The description of the catalog role",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"template_id": {
-				Description: "The object ID of the role.",
+				Description: "The object ID of the template associated with the catalog role",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package userflows
@@ -26,7 +26,6 @@ import (
 
 func userFlowAttributeResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages user flow attributes in an Azure Active Directory (Azure AD) tenant.",
 		CreateContext: userFlowAttributeResourceCreate,
 		ReadContext:   userFlowAttributeResourceRead,
 		UpdateContext: userFlowAttributeResourceUpdate,
@@ -41,11 +40,11 @@ func userFlowAttributeResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateIdentityUserFlowAttributeID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -55,6 +54,7 @@ func userFlowAttributeResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceUserFlowAttributeInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceUserFlowAttributeInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
@@ -67,7 +67,7 @@ func userFlowAttributeResource() *pluginsdk.Resource {
 			},
 
 			"data_type": {
-				Description:  "The data type of the user flow attribute.",
+				Description:  "The data type of the user flow attribute",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -75,13 +75,13 @@ func userFlowAttributeResource() *pluginsdk.Resource {
 			},
 
 			"description": {
-				Description: "The description of the user flow attribute that is shown to the user at the time of sign-up.",
+				Description: "The description of the user flow attribute that is shown to the user at the time of sign-up",
 				Type:        pluginsdk.TypeString,
 				Required:    true,
 			},
 
 			"attribute_type": {
-				Description: "The type of the user flow attribute.",
+				Description: "The type of the user flow attribute",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -109,7 +109,7 @@ func userFlowAttributeResourceCreate(ctx context.Context, d *pluginsdk.ResourceD
 	}
 
 	attr := stable.BaseIdentityUserFlowAttributeImpl{
-		DataType:    pointer.ToEnum[stable.IdentityUserFlowAttributeDataType](d.Get("data_type").(string)),
+		DataType:    pointer.To(stable.IdentityUserFlowAttributeDataType(d.Get("data_type").(string))),
 		Description: nullable.NoZero(d.Get("description").(string)),
 		DisplayName: nullable.NoZero(displayName),
 	}

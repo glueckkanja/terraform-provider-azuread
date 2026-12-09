@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -37,10 +37,6 @@ func (r ApplicationRedirectUrisResource) ResourceType() string {
 	return "azuread_application_redirect_uris"
 }
 
-func (r ApplicationRedirectUrisResource) Description() string {
-	return "Manages the redirect URIs for an application registration."
-}
-
 func (r ApplicationRedirectUrisResource) ModelObject() interface{} {
 	return &ApplicationRedirectUrisModel{}
 }
@@ -48,7 +44,7 @@ func (r ApplicationRedirectUrisResource) ModelObject() interface{} {
 func (r ApplicationRedirectUrisResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Description:  "The resource ID of the application registration.",
+			Description:  "The resource ID of the application to which these redirect URIs belong",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -56,7 +52,7 @@ func (r ApplicationRedirectUrisResource) Arguments() map[string]*pluginsdk.Schem
 		},
 
 		"type": {
-			Description:  "The type of redirect URIs to manage.",
+			Description:  "The type of redirect URIs to assign to the application",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -64,7 +60,7 @@ func (r ApplicationRedirectUrisResource) Arguments() map[string]*pluginsdk.Schem
 		},
 
 		"redirect_uris": {
-			Description: "A set of redirect URIs to assign to the application.",
+			Description: "A set of redirect URIs",
 			Type:        pluginsdk.TypeSet,
 			Required:    true,
 			Elem: &pluginsdk.Schema{
@@ -270,7 +266,6 @@ func (r ApplicationRedirectUrisResource) setRedirectUrisByType(application *stab
 		}
 	}
 }
-
 func (r ApplicationRedirectUrisResource) deleteRedirectUrisByType(application *stable.Application, uriType string) {
 	switch uriType {
 	case RedirectUriTypePublicClient:

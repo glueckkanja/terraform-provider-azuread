@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance_test
@@ -99,7 +99,7 @@ func (AccessPackageCatalogResource) basic(data acceptance.TestData) string {
 provider "azuread" {}
 
 resource "azuread_access_package_catalog" "test" {
-  display_name = "acctest-access-package-catalog-%[1]d"
+  display_name = "test-access-package-catalog-%[1]d"
   description  = "Test access package catalog %[1]d"
 }
 `, data.RandomInteger)
@@ -110,7 +110,7 @@ func (AccessPackageCatalogResource) complete(data acceptance.TestData) string {
 provider "azuread" {}
 
 resource "azuread_access_package_catalog" "test" {
-  display_name       = "acctest-access-package-catalog-%[1]d"
+  display_name       = "test-access-package-catalog-%[1]d"
   description        = "Test access package catalog %[1]d"
   externally_visible = false
   published          = false

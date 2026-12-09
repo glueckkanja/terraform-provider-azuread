@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package serviceprincipals
@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -22,7 +21,6 @@ import (
 
 func servicePrincipalClaimsMappingPolicyAssignmentResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a Claims Mapping Policy Assignment within Azure Active Directory.",
 		CreateContext: servicePrincipalClaimsMappingPolicyAssignmentResourceCreate,
 		ReadContext:   servicePrincipalClaimsMappingPolicyAssignmentResourceRead,
 		DeleteContext: servicePrincipalClaimsMappingPolicyAssignmentResourceDelete,
@@ -35,11 +33,11 @@ func servicePrincipalClaimsMappingPolicyAssignmentResource() *pluginsdk.Resource
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateServicePrincipalIdClaimsMappingPolicyID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -49,23 +47,24 @@ func servicePrincipalClaimsMappingPolicyAssignmentResource() *pluginsdk.Resource
 			{
 				Type:    migrations.ResourceServicePrincipalClaimsMappingPolicyAssignmentInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceServicePrincipalClaimsMappingPolicyAssignmentInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"claims_mapping_policy_id": {
-				Description:  "The ID of the claims mapping policy to assign.",
+				Description:  "ID of the claims mapping policy to assign",
 				Type:         pluginsdk.TypeString,
-				Required:     true,
 				ForceNew:     true,
+				Required:     true,
 				ValidateFunc: stable.ValidatePolicyClaimsMappingPolicyID,
 			},
 
 			"service_principal_id": {
-				Description:  "The ID of the Service Principal for the policy assignment.",
+				Description:  "ID of the service principal for which to assign the policy",
 				Type:         pluginsdk.TypeString,
-				Required:     true,
 				ForceNew:     true,
+				Required:     true,
 				ValidateFunc: stable.ValidateServicePrincipalID,
 			},
 		},

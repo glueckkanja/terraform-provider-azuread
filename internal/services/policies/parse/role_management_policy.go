@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -60,7 +60,8 @@ func ValidateRoleManagementPolicyID(input interface{}, key string) (warnings []s
 		return
 	}
 
-	if _, err := ParseRoleManagementPolicyID(v); err != nil {
+	_, err := ParseRoleManagementPolicyID(v)
+	if err != nil {
 		errors = append(errors, err)
 	}
 

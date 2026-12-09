@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
@@ -25,7 +25,6 @@ import (
 
 func groupsDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Gets Object IDs or Display Names for multiple Azure Active Directory groups.",
 		ReadContext: groupsDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -34,7 +33,7 @@ func groupsDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"object_ids": {
-				Description:  "The object IDs of the groups.",
+				Description:  "The object IDs of the groups",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -46,7 +45,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"display_names": {
-				Description:  "The display names of the groups.",
+				Description:  "The display names of the groups",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -58,49 +57,16 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"display_name_prefix": {
-				Description:  "A common display name prefix to match when returning groups.",
+				Description:  "Common display name prefix of the groups",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
 				ExactlyOneOf: []string{"display_names", "display_name_prefix", "object_ids", "return_all"},
-			},
-
-			"groups": {
-				Description: "A list of groups.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"display_name": {
-							Description: "The display name of the group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"mail_enabled": {
-							Description: "Whether the group is mail-enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"object_id": {
-							Description: "The object ID of the group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"security_enabled": {
-							Description: "Whether the group is security-enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-					},
-				},
+				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"ignore_missing": {
-				Description:   "Ignore missing groups and return groups that were found. The data source will still fail if no groups are found.",
+				Description:   "Ignore missing groups and return groups that were found. The data source will still fail if no groups are found",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Default:       false,
@@ -108,7 +74,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"return_all": {
-				Description:   "A flag to denote if all groups should be fetched and returned.",
+				Description:   "Retrieve all groups with no filter",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				ConflictsWith: []string{"ignore_missing"},
@@ -116,7 +82,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"mail_enabled": {
-				Description:   "Whether the returned groups should be mail-enabled. By itself this does not exclude security-enabled groups. Setting this to `true` ensures all groups are mail-enabled, and setting to `false` ensures that all groups are _not_ mail-enabled. To ignore this filter, omit the property or set it to null.",
+				Description:   "Whether the groups are mail-enabled",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Computed:      true,
@@ -124,7 +90,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"security_enabled": {
-				Description:   "Whether the returned groups should be security-enabled. By itself this does not exclude mail-enabled groups. Setting this to `true` ensures all groups are security-enabled, and setting to `false` ensures that all groups are _not_ security-enabled. To ignore this filter, omit the property or set it to null.",
+				Description:   "Whether the groups are security-enabled",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Computed:      true,
@@ -139,9 +105,9 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 	var groups []beta.Group
 	var expectedCount int
-	ignoreMissing := d.Get("ignore_missing").(bool)
-	returnAll := d.Get("return_all").(bool)
-	displayNamePrefix := d.Get("display_name_prefix").(string)
+	var ignoreMissing = d.Get("ignore_missing").(bool)
+	var returnAll = d.Get("return_all").(bool)
+	var displayNamePrefix = d.Get("display_name_prefix").(string)
 
 	var displayNames []interface{}
 	if v, ok := d.GetOk("display_names"); ok {
@@ -244,8 +210,6 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 	newDisplayNames := make([]string, 0)
 	newObjectIds := make([]string, 0)
-	groupList := make([]map[string]interface{}, 0)
-
 	for _, group := range groups {
 		if group.Id == nil {
 			return tf.ErrorDiagF(errors.New("group ID was nil"), "Bad API response")
@@ -256,13 +220,6 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 		newObjectIds = append(newObjectIds, *group.Id)
 		newDisplayNames = append(newDisplayNames, group.DisplayName.GetOrZero())
-
-		g := make(map[string]interface{})
-		g["display_name"] = group.DisplayName.GetOrZero()
-		g["mail_enabled"] = group.MailEnabled.GetOrZero()
-		g["object_id"] = group.Id
-		g["security_enabled"] = group.SecurityEnabled.GetOrZero()
-		groupList = append(groupList, g)
 	}
 
 	h := sha1.New()
@@ -275,7 +232,6 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 	tf.Set(d, "object_ids", newObjectIds)
 	tf.Set(d, "display_names", newDisplayNames)
 	tf.Set(d, "display_name_prefix", displayNamePrefix)
-	tf.Set(d, "groups", groupList)
 
 	return nil
 }

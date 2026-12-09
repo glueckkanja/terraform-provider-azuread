@@ -1,11 +1,11 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package acceptance
 
 import "testing"
 
-func TestRandTimeInt(t *testing.T) {
+func TestAccRandTimeInt(t *testing.T) {
 	t.Run("Rand Date int", func(t *testing.T) {
 		ri := RandTimeInt()
 

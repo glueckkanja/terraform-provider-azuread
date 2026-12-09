@@ -284,8 +284,6 @@ func Load(cfg *Config, patterns ...string) ([]*Package, error) {
 		}
 	}
 
-	ld.externalDriver = external
-
 	return ld.refine(response)
 }
 
@@ -402,10 +400,6 @@ func callDriverOnChunks(driver driver, cfg *Config, chunks [][]string) (*DriverR
 func mergeResponses(responses ...*DriverResponse) *DriverResponse {
 	if len(responses) == 0 {
 		return nil
-	}
-	// No dedup needed
-	if len(responses) == 1 {
-		return responses[0]
 	}
 	response := newDeduper()
 	response.dr.NotHandled = false
@@ -539,11 +533,6 @@ type Package struct {
 
 	// depsErrors is the DepsErrors field from the go list response, if any.
 	depsErrors []*packagesinternal.PackageError
-
-	// exportDataError is the error encountered reading export data, if any.
-	// Decoding export data should ordinarily be infallible, so this typically
-	// indicates a producer/consumer version skew.
-	exportDataError error
 }
 
 // Module provides module information for a package.
@@ -703,11 +692,10 @@ type loaderPackage struct {
 type loader struct {
 	pkgs map[string]*loaderPackage // keyed by Package.ID
 	Config
-	sizes          types.Sizes // non-nil if needed by mode
-	parseCache     map[string]*parseValue
-	parseCacheMu   sync.Mutex
-	exportMu       sync.Mutex // enforces mutual exclusion of exportdata operations
-	externalDriver bool       // true if an external GOPACKAGESDRIVER handled the request
+	sizes        types.Sizes // non-nil if needed by mode
+	parseCache   map[string]*parseValue
+	parseCacheMu sync.Mutex
+	exportMu     sync.Mutex // enforces mutual exclusion of exportdata operations
 
 	// Config.Mode contains the implied mode (see impliedLoadMode).
 	// Implied mode contains all the fields we need the data for.
@@ -814,12 +802,6 @@ func (ld *loader) refine(response *DriverResponse) ([]*Package, error) {
 			needtypes: needtypes,
 			needsrc:   needsrc,
 			goVersion: response.GoVersion,
-		}
-		// Don't trust the driver to respond with duplicate-free
-		// package names (go.dev/issue/63822).
-		if _, ok := ld.pkgs[lpkg.ID]; ok {
-			return nil, fmt.Errorf("%s response contained duplicate packages for ID %q",
-				cond(ld.externalDriver, "go/packages driver", "go list"), lpkg.ID)
 		}
 		ld.pkgs[lpkg.ID] = lpkg
 		if rootIndex >= 0 {
@@ -1084,11 +1066,10 @@ func (ld *loader) loadPackage(lpkg *loaderPackage) {
 	}
 
 	// TODO(adonovan): this condition looks wrong:
-	// I think it should be lpkg.needtypes && !lpkg.needsrc,
+	// I think it should be lpkg.needtypes && !lpg.needsrc,
 	// so that NeedSyntax without NeedTypes can be satisfied by export data.
 	if !lpkg.needsrc {
 		if err := ld.loadFromExportData(lpkg); err != nil {
-			lpkg.exportDataError = err
 			lpkg.Errors = append(lpkg.Errors, Error{
 				Pos:  "-",
 				Msg:  err.Error(),
@@ -1227,13 +1208,7 @@ func (ld *loader) loadPackage(lpkg *loaderPackage) {
 		if ipkg.Types != nil && ipkg.Types.Complete() {
 			return ipkg.Types, nil
 		}
-
-		// If types are unavailable, there must be an export data error.
-		if ipkg.exportDataError != nil {
-			return nil, ipkg.exportDataError
-		}
-
-		log.Fatalf("internal error: expected complete types for package %q", path)
+		log.Fatalf("internal error: package %q without types was imported from %q", path, lpkg)
 		panic("unreachable")
 	})
 
@@ -1251,18 +1226,6 @@ func (ld *loader) loadPackage(lpkg *loaderPackage) {
 	}
 	if lpkg.Module != nil && lpkg.Module.GoVersion != "" {
 		tc.GoVersion = "go" + lpkg.Module.GoVersion
-	} else if lpkg.goVersion != 0 {
-		// No module (std, GOPATH mode, or GOPACKAGESDRIVER).
-		//
-		// Use the go version from the driver response,
-		// just as cmd/go uses the toolchain's version (-lang)
-		// when compiling packages that don't belong to a module.
-		//
-		// If go/types is older than the go command, it will
-		// report a "too new" error, just as it does for a module
-		// whose go.mod declares a newer version; the
-		// runtimeVersion check above suggests the remedy.
-		tc.GoVersion = fmt.Sprintf("go1.%d", lpkg.goVersion)
 	}
 	if (ld.Mode & typecheckCgo) != 0 {
 		if !typesinternal.SetUsesCgo(tc) {
@@ -1516,7 +1479,7 @@ func (ld *loader) loadFromExportData(lpkg *loaderPackage) error {
 	}
 	defer f.Close()
 
-	// Read gc or cmd/export export data.
+	// Read gc export data.
 	//
 	// We don't currently support gccgo export data because all
 	// underlying workspaces use the gc toolchain. (Even build
@@ -1603,11 +1566,3 @@ func usesExportData(cfg *Config) bool {
 }
 
 type unit struct{}
-
-func cond[T any](cond bool, t, f T) T {
-	if cond {
-		return t
-	} else {
-		return f
-	}
-}

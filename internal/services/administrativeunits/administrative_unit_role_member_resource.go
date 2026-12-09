@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package administrativeunits
@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -24,7 +23,6 @@ import (
 
 func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a single directory role assignment scoped to an administrative unit within Azure Active Directory.",
 		CreateContext: administrativeUnitRoleMemberResourceCreate,
 		ReadContext:   administrativeUnitRoleMemberResourceRead,
 		DeleteContext: administrativeUnitRoleMemberResourceDelete,
@@ -37,11 +35,11 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryAdministrativeUnitIdScopedRoleMemberID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -51,12 +49,13 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAdministrativeUnitRoleMemberInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAdministrativeUnitRoleMemberInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"administrative_unit_object_id": {
-				Description:      "The object ID of the administrative unit you want to add the member to.",
+				Description:      "The object ID of the administrative unit",
 				Type:             pluginsdk.TypeString,
 				Required:         true,
 				ForceNew:         true,
@@ -64,7 +63,7 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 			},
 
 			"role_object_id": {
-				Description:      "The object ID of the directory role you want to assign.",
+				Description:      "The object ID of the directory role",
 				Type:             pluginsdk.TypeString,
 				Required:         true,
 				ForceNew:         true,
@@ -72,7 +71,7 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 			},
 
 			"member_object_id": {
-				Description:      "The object ID of the user, group or Service Principal you want to add as a member of the administrative unit.",
+				Description:      "The object ID of the member",
 				Type:             pluginsdk.TypeString,
 				Required:         true,
 				ForceNew:         true,

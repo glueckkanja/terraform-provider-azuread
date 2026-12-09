@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package administrativeunits
@@ -22,7 +22,6 @@ import (
 
 func administrativeUnitDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Gets information about an adminisrative unit in Azure Active Directory.",
 		ReadContext: administrativeUnitDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -34,7 +33,7 @@ func administrativeUnitDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"object_id": {
-				Description:      "The object ID of the administrative unit.",
+				Description:      "The object ID of the administrative unit",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				Computed:         true,
@@ -42,7 +41,7 @@ func administrativeUnitDataSource() *pluginsdk.Resource {
 			},
 
 			"display_name": {
-				Description:      "The display name of the administrative unit.",
+				Description:      "The display name for the administrative unit",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				Computed:         true,
@@ -50,13 +49,13 @@ func administrativeUnitDataSource() *pluginsdk.Resource {
 			},
 
 			"description": {
-				Description: "The description of the administrative unit.",
+				Description: "The description for the administrative unit",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"members": {
-				Description: "A list of object IDs of members who are present in this administrative unit.",
+				Description: "A list of object IDs of members who are be present in this administrative unit.",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -65,7 +64,7 @@ func administrativeUnitDataSource() *pluginsdk.Resource {
 			},
 
 			"visibility": {
-				Description: "Whether the administrative unit _and_ its members are hidden or publicly viewable in the directory.",
+				Description: "Whether the administrative unit and its members are hidden or publicly viewable in the directory",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -112,9 +111,6 @@ func administrativeUnitDataSourceRead(ctx context.Context, d *pluginsdk.Resource
 			}
 			return tf.ErrorDiagF(err, "Retrieving administrative unit with object ID: %q", d.Id())
 		}
-		if resp.Model == nil {
-			return tf.ErrorDiagF(fmt.Errorf("model was nil"), "Retrieving administrative unit with object ID: %q", objectId)
-		}
 
 		administrativeUnit = *resp.Model
 	}
@@ -123,7 +119,7 @@ func administrativeUnitDataSourceRead(ctx context.Context, d *pluginsdk.Resource
 		return tf.ErrorDiagF(fmt.Errorf("API returned administrative unit with nil object ID"), "Bad API response")
 	}
 
-	d.SetId(*administrativeUnit.Id) // azignore:AZR001 - the data source ID is the bare object ID and is relied upon by users
+	d.SetId(*administrativeUnit.Id)
 
 	tf.Set(d, "description", administrativeUnit.Description.GetOrZero())
 	tf.Set(d, "display_name", administrativeUnit.DisplayName.GetOrZero())

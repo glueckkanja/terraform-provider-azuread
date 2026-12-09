@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -14,7 +14,7 @@ import (
 	"github.com/glueckkanja/terraform-provider-azuread/internal/helpers/tf/validation"
 	"github.com/glueckkanja/terraform-provider-azuread/internal/sdk"
 	"github.com/glueckkanja/terraform-provider-azuread/internal/services/applications/parse"
-	"github.com/glueckkanja/terraform-provider-azuread/internal/services/applications/validate"
+	applicationsValidate "github.com/glueckkanja/terraform-provider-azuread/internal/services/applications/validate"
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/applications/stable/application"
@@ -43,11 +43,6 @@ func (r ApplicationAppRoleResource) ResourceType() string {
 	return "azuread_application_app_role"
 }
 
-func (r ApplicationAppRoleResource) Description() string {
-	return "Manages an app role for an application registration.\n\n" +
-		"This resource is analogous to the `app_role` block in the `azuread_application` resource. When using these resources together, you should use the `ignore_changes` [lifecycle meta-argument](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) (see example below)."
-}
-
 func (r ApplicationAppRoleResource) ModelObject() interface{} {
 	return &ApplicationAppRoleModel{}
 }
@@ -55,7 +50,7 @@ func (r ApplicationAppRoleResource) ModelObject() interface{} {
 func (r ApplicationAppRoleResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Description:  "The resource ID of the application registration.",
+			Description:  "The resource ID of the application to which this app role should be applied",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -63,7 +58,7 @@ func (r ApplicationAppRoleResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"role_id": {
-			Description:  "The unique identifier of the app role.",
+			Description:  "The unique identifier of the app role",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -71,7 +66,7 @@ func (r ApplicationAppRoleResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"allowed_member_types": {
-			Description: "A set of values to specify whether this app role definition can be assigned to users and groups by setting to `User`, or to other applications by setting to `Application`, or to both.",
+			Description: "Specifies whether this app role definition can be assigned to users and groups by setting to `User`, or to other applications (that are accessing this application in a standalone scenario) by setting to `Application`, or to both",
 			Type:        pluginsdk.TypeSet,
 			Required:    true,
 			MinItems:    1,
@@ -82,24 +77,24 @@ func (r ApplicationAppRoleResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
-			Description:  "Description of the app role that appears when the role is being assigned, and if the role functions as an application permissions, during the consent experiences.",
+			Description:  "Description of the app role that appears when the role is being assigned and, if the role functions as an application permissions, during the consent experiences",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"display_name": {
-			Description:  "Display name for the app role that appears during app role assignment and in consent experiences.",
+			Description:  "Display name for the app role that appears during app role assignment and in consent experiences",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"value": {
-			Description:      "The value that is used for the `roles` claim in ID tokens and OAuth 2.0 access tokens that are authenticating an assigned service or user principal.",
+			Description:      "The value that is used for the `roles` claim in ID tokens and OAuth access tokens that are authenticating an assigned service or user principal",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
-			ValidateDiagFunc: validate.RoleScopeClaimValue,
+			ValidateDiagFunc: applicationsValidate.RoleScopeClaimValue,
 		},
 	}
 }
@@ -148,7 +143,7 @@ func (r ApplicationAppRoleResource) Create() sdk.ResourceFunc {
 
 			// Check for existing role ID
 			for _, role := range newRoles {
-				if strings.EqualFold(pointer.From(role.Id), id.RoleID) {
+				if strings.EqualFold(*role.Id, id.RoleID) {
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
 				}
 			}
@@ -213,7 +208,7 @@ func (r ApplicationAppRoleResource) Read() sdk.ResourceFunc {
 			// Identify the role by ID
 			var role *stable.AppRole
 			for _, existingRole := range *app.AppRoles {
-				if strings.EqualFold(pointer.From(existingRole.Id), id.RoleID) {
+				if strings.EqualFold(*existingRole.Id, id.RoleID) {
 					role = &existingRole
 					break
 				}
@@ -282,7 +277,7 @@ func (r ApplicationAppRoleResource) Update() sdk.ResourceFunc {
 			newRoles := make([]stable.AppRole, 0)
 			found := false
 			for _, existingRole := range *app.AppRoles {
-				if strings.EqualFold(pointer.From(existingRole.Id), id.RoleID) {
+				if strings.EqualFold(*existingRole.Id, id.RoleID) {
 					newRoles = append(newRoles, role)
 					found = true
 				} else {
@@ -348,7 +343,7 @@ func (r ApplicationAppRoleResource) Delete() sdk.ResourceFunc {
 			newRoles := make([]stable.AppRole, 0)
 			found := false
 			for _, existingRole := range *app.AppRoles {
-				if strings.EqualFold(pointer.From(existingRole.Id), id.RoleID) {
+				if strings.EqualFold(*existingRole.Id, id.RoleID) {
 					found = true
 				} else {
 					newRoles = append(newRoles, existingRole)

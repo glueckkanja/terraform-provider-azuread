@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package administrativeunits
@@ -34,7 +34,6 @@ const administrativeUnitResourceName = "azuread_administrative_unit"
 
 func administrativeUnitResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages an Administrative Unit within Azure Active Directory.",
 		CreateContext: administrativeUnitResourceCreate,
 		ReadContext:   administrativeUnitResourceRead,
 		UpdateContext: administrativeUnitResourceUpdate,
@@ -51,11 +50,11 @@ func administrativeUnitResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryAdministrativeUnitID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -65,25 +64,26 @@ func administrativeUnitResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAdministrativeUnitInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAdministrativeUnitInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name of the administrative unit.",
+				Description:  "The display name for the administrative unit",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Description: "The description of the administrative unit.",
+				Description: "The description for the administrative unit",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},
 
 			"members": {
-				Description: "A set of object IDs of members who should be present in this administrative unit. Supported object types are Users or Groups.",
+				Description: "A set of object IDs of members who should be present in this administrative unit. Supported object types are Users or Groups",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				Computed:    true,
@@ -95,20 +95,20 @@ func administrativeUnitResource() *pluginsdk.Resource {
 			},
 
 			"prevent_duplicate_names": {
-				Description: "If `true`, will return an error if an existing administrative unit is found with the same name.",
+				Description: "If `true`, will return an error if an existing administrative unit is found with the same name",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     false,
 			},
 
 			"hidden_membership_enabled": {
-				Description: "Whether the administrative unit and its members are hidden or publicly viewable in the directory.",
+				Description: "Whether the administrative unit and its members are hidden or publicly viewable in the directory",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 			},
 
 			"object_id": {
-				Description: "The object ID of the administrative unit.",
+				Description: "The object ID of the administrative unit",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package serviceprincipals
@@ -35,7 +35,6 @@ const servicePrincipalResourceName = "azuread_service_principal"
 
 func servicePrincipalResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a Service Principal associated with an application within Azure Active Directory.",
 		CreateContext: servicePrincipalResourceCreate,
 		ReadContext:   servicePrincipalResourceRead,
 		UpdateContext: servicePrincipalResourceUpdate,
@@ -50,11 +49,11 @@ func servicePrincipalResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateServicePrincipalID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -64,12 +63,13 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceServicePrincipalInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceServicePrincipalInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"client_id": {
-				Description:  "The client ID of the application for which to create a Service Principal.",
+				Description:  "The client ID of the application for which to create a service principal",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -77,14 +77,14 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"account_enabled": {
-				Description: "Whether the Service Principal account is enabled.",
+				Description: "Whether or not the service principal account is enabled",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     true,
 			},
 
 			"alternative_names": {
-				Description: "A set of alternative names, used to retrieve Service Principals by subscription, identify Resource Group and full resource IDs for Managed Identities.",
+				Description: "A list of alternative names, used to retrieve service principals by subscription, identify resource group and full resource ids for managed identities",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				Elem: &pluginsdk.Schema{
@@ -94,20 +94,20 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"app_role_assignment_required": {
-				Description: "Whether this Service Principal requires an app role assignment to a user or group before Azure AD will issue a user or access token to the application.",
+				Description: "Whether this service principal requires an app role assignment to a user or group before Azure AD will issue a user or access token to the application",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 			},
 
 			"description": {
-				Description:  "A description of the Service Principal provided for internal end-users.",
+				Description:  "Description of the service principal provided for internal end-users",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringLenBetween(0, 1024),
 			},
 
 			"feature_tags": {
-				Description:   "Block of features to configure for this Service Principal using tags.",
+				Description:   "Block of features to configure for this service principal using tags",
 				Type:          pluginsdk.TypeList,
 				Optional:      true,
 				Computed:      true,
@@ -115,25 +115,25 @@ func servicePrincipalResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"custom_single_sign_on": {
-							Description: "Whether this Service Principal represents a custom SAML application. Enabling this will assign the `WindowsAzureActiveDirectoryCustomSingleSignOnApplication` tag.",
+							Description: "Whether this service principal represents a custom SAML application",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 						},
 
 						"enterprise": {
-							Description: "Whether this Service Principal represents an Enterprise Application. Enabling this will assign the `WindowsAzureActiveDirectoryIntegratedApp` tag.",
+							Description: "Whether this service principal represents an Enterprise Application",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 						},
 
 						"gallery": {
-							Description: "Whether this Service Principal represents a gallery application. Enabling this will assign the `WindowsAzureActiveDirectoryGalleryApplicationNonPrimaryV1` tag.",
+							Description: "Whether this service principal represents a gallery application",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 						},
 
 						"hide": {
-							Description: "Whether this app is invisible to users in My Apps and Office 365 Launcher. Enabling this will assign the `HideApp` tag.",
+							Description: "Whether this app is invisible to users in My Apps and Office 365 Launcher",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 						},
@@ -142,34 +142,34 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"features": {
-				Description:   "Block of features to configure for this Service Principal using tags.",
+				Deprecated:    "This block has been renamed to `feature_tags` and will be removed in version 3.0 of the provider",
+				Description:   "Block of features to configure for this service principal using tags",
 				Type:          pluginsdk.TypeList,
 				Optional:      true,
 				Computed:      true,
 				ConflictsWith: []string{"feature_tags", "tags"},
-				Deprecated:    "This block has been renamed to `feature_tags` and will be removed in version 3.0 of the provider",
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"custom_single_sign_on_app": {
-							Description: "Whether this Service Principal represents a custom SAML application.",
+							Description: "Whether this service principal represents a custom SAML application",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 						},
 
 						"enterprise_application": {
-							Description: "Whether this Service Principal represents an Enterprise Application.",
+							Description: "Whether this service principal represents an Enterprise Application",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 						},
 
 						"gallery_application": {
-							Description: "Whether this Service Principal represents a gallery application.",
+							Description: "Whether this service principal represents a gallery application",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 						},
 
 						"visible_to_users": {
-							Description: "Whether this app is visible to users in My Apps and Office 365 Launcher.",
+							Description: "Whether this app is visible to users in My Apps and Office 365 Launcher",
 							Type:        pluginsdk.TypeBool,
 							Optional:    true,
 							Default:     true,
@@ -179,21 +179,21 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"login_url": {
-				Description:  "The URL where the service provider redirects the user to Azure AD to authenticate. Azure AD uses the URL to launch the application from Microsoft 365 or the Azure AD My Apps. When blank, Azure AD performs IdP-initiated sign-on for applications configured with SAML-based single sign-on.",
+				Description:  "The URL where the service provider redirects the user to Azure AD to authenticate. Azure AD uses the URL to launch the application from Microsoft 365 or the Azure AD My Apps. When blank, Azure AD performs IdP-initiated sign-on for applications configured with SAML-based single sign-on",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.IsHttpOrHttpsUrl,
 			},
 
 			"notes": {
-				Description:  "A free text field to capture information about the Service Principal, typically used for operational purposes.",
+				Description:  "Free text field to capture information about the service principal, typically used for operational purposes",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringLenBetween(0, 1024),
 			},
 
 			"notification_email_addresses": {
-				Description: "A set of email addresses where Azure AD sends a notification when the active certificate is near the expiration date. This is only for the certificates used to sign the SAML token issued for Azure AD Gallery applications.",
+				Description: "List of email addresses where Azure AD sends a notification when the active certificate is near the expiration date. This is only for the certificates used to sign the SAML token issued for Azure AD Gallery applications",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				Elem: &pluginsdk.Schema{
@@ -203,7 +203,7 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"owners": {
-				Description: "A set of object IDs of principals that will be granted ownership of the Service Principal. Supported object types are users or Service Principals. By default, no owners are assigned.",
+				Description: "A list of object IDs of principals that will be granted ownership of the service principal",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				Set:         pluginsdk.HashString,
@@ -214,14 +214,14 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"preferred_single_sign_on_mode": {
-				Description:  "The single sign-on mode configured for this application. Azure AD uses the preferred single sign-on mode to launch the application from Microsoft 365 or the Azure AD My Apps. Omit this property or specify a blank string to unset.",
+				Description:  "The single sign-on mode configured for this application. Azure AD uses the preferred single sign-on mode to launch the application from Microsoft 365 or the Azure AD My Apps",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringInSlice(possibleValuesForPreferredSingleSignOnMode, false),
 			},
 
 			"tags": {
-				Description:   "A set of tags to apply to the Service Principal for configuring specific behaviours of the Service Principal. These are not provided for use by practitioners.",
+				Description:   "A set of tags to apply to the service principal",
 				Type:          pluginsdk.TypeSet,
 				Optional:      true,
 				Computed:      true,
@@ -233,7 +233,7 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"use_existing": {
-				Description: "When true, any existing Service Principal linked to the same application will be automatically imported. When false, an import error will be raised for any pre-existing Service Principal.",
+				Description: "When true, the resource will return an existing service principal instead of failing with an error",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 			},
@@ -241,7 +241,7 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			"app_roles": schemaAppRolesComputed(),
 
 			"app_role_ids": {
-				Description: "A mapping of app role values to app role IDs, as published by the associated application, intended to be useful when referencing app roles in other resources in your configuration.",
+				Description: "Mapping of app role names to UUIDs",
 				Type:        pluginsdk.TypeMap,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -250,25 +250,25 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"application_tenant_id": {
-				Description: "The tenant ID where the associated application is registered.",
+				Description: "The tenant ID where the associated application is registered",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"display_name": {
-				Description: "The display name of the application associated with this Service Principal.",
+				Description: "The display name of the application associated with this service principal",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"homepage_url": {
-				Description: "Home page or landing page of the associated application.",
+				Description: "Home page or landing page of the application",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"logout_url": {
-				Description: "The URL that will be used by Microsoft's authorization service to log out a user using OpenId Connect front-channel, back-channel or SAML logout protocols, taken from the associated application.",
+				Description: "The URL that will be used by Microsoft's authorization service to sign out a user using front-channel, back-channel or SAML logout protocols",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -276,7 +276,7 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			"oauth2_permission_scopes": schemaOauth2PermissionScopesComputed(),
 
 			"oauth2_permission_scope_ids": {
-				Description: "A mapping of OAuth2.0 permission scope values to scope IDs, as exposed by the associated application, intended to be useful when referencing permission scopes in other resources in your configuration.",
+				Description: "Mapping of OAuth2.0 permission scope names to UUIDs",
 				Type:        pluginsdk.TypeMap,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -285,13 +285,13 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"object_id": {
-				Description: "The object ID of the Service Principal.",
+				Description: "The object ID of the service principal",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"redirect_uris": {
-				Description: "A list of URLs where user tokens are sent for sign-in with the associated application, or the redirect URIs where OAuth 2.0 authorization codes and access tokens are sent for the associated application.",
+				Description: "The URLs where user tokens are sent for sign-in with the associated application, or the redirect URIs where OAuth 2.0 authorization codes and access tokens are sent for the associated application",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -300,13 +300,13 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"saml_metadata_url": {
-				Description: "The URL where the service exposes SAML metadata for federation.",
+				Description: "The URL where the service exposes SAML metadata for federation",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"saml_single_sign_on": {
-				Description:      "Settings related to SAML single sign-on.",
+				Description:      "Settings related to SAML single sign-on",
 				Type:             pluginsdk.TypeList,
 				Optional:         true,
 				MaxItems:         1,
@@ -314,7 +314,7 @@ func servicePrincipalResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"relay_state": {
-							Description:  "The relative URI the service provider would redirect to after completion of the single sign-on flow.",
+							Description:  "The relative URI the service provider would redirect to after completion of the single sign-on flow",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -324,7 +324,7 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"service_principal_names": {
-				Description: "A list of identifier URI(s), copied over from the associated application.",
+				Description: "A list of identifier URI(s), copied over from the associated application",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -333,13 +333,13 @@ func servicePrincipalResource() *pluginsdk.Resource {
 			},
 
 			"sign_in_audience": {
-				Description: "The Microsoft account types that are supported for the associated application.",
+				Description: "The Microsoft account types that are supported for the associated application",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"type": {
-				Description: "Identifies whether the Service Principal represents an application or a Managed Identity.",
+				Description: "Identifies whether the service principal represents an application or a managed identity",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -492,7 +492,7 @@ func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceDa
 	}
 
 	if servicePrincipal.Id == nil || *servicePrincipal.Id == "" {
-		return tf.ErrorDiagF(errors.New("object ID returned for service principal is nil"), "Bad API response")
+		return tf.ErrorDiagF(errors.New("Object ID returned for service principal is nil"), "Bad API response")
 	}
 
 	id := stable.NewServicePrincipalID(*servicePrincipal.Id)

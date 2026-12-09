@@ -12,15 +12,11 @@ tools:
 	@echo "==> installing required tooling..."
 	@sh "$(CURDIR)/scripts/gogetcookie.sh"
 	go install github.com/client9/misspell/cmd/misspell@latest
-	# tfproviderlint pins an x/tools release that cannot read newer Go export data
-	# ("package fmt without types"), so build it against the latest x/tools.
-	cd "$$(mktemp -d)" && GOFLAGS= go mod init tools >/dev/null 2>&1 && GOFLAGS= go get github.com/bflad/tfproviderlint/cmd/tfproviderlintx@latest golang.org/x/tools@latest && GOFLAGS= go install github.com/bflad/tfproviderlint/cmd/tfproviderlintx
+	go install github.com/bflad/tfproviderlint/cmd/tfproviderlintx@latest
 	go install github.com/bflad/tfproviderdocs@latest
 	go install github.com/katbyte/terrafmt@latest
 	go install mvdan.cc/gofumpt@latest
-	# install.sh fails checksum verification for v2 releases that ship .sbom.json files,
-	# so build the pinned version with the local Go toolchain instead.
-	GOFLAGS= go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b "$$(go env GOPATH || $$GOPATH)"/bin v1.64.8
 
 build: fmtcheck
 	go install
@@ -69,7 +65,7 @@ tflint:
 
 whitespace:
 	@echo "==> Fixing source code with whitespace linter..."
-	golangci-lint run ./... --no-config --default=none --enable=whitespace --fix
+	golangci-lint run ./... --no-config --disable-all --enable=whitespace --fix
 
 depscheck:
 	@echo "==> Checking source code with go mod tidy..."

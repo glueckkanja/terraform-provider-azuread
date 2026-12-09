@@ -1,6 +1,3 @@
-// Copyright IBM Corp. 2019, 2026
-// SPDX-License-Identifier: MPL-2.0
-
 package custompollers
 
 import (
@@ -8,7 +5,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/microsoft-graph/applications/beta/federatedidentitycredential"
+	flexibleFederatedIdentityCredential "github.com/hashicorp/go-azure-sdk/microsoft-graph/applications/beta/federatedidentitycredential"
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/common-types/beta"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 )
@@ -16,11 +13,11 @@ import (
 var _ pollers.PollerType = &applicationFlexibleFederatedCredentialCreationPoller{}
 
 type applicationFlexibleFederatedCredentialCreationPoller struct {
-	client *federatedidentitycredential.FederatedIdentityCredentialClient
+	client *flexibleFederatedIdentityCredential.FederatedIdentityCredentialClient
 	id     beta.ApplicationIdFederatedIdentityCredentialId
 }
 
-func NewApplicationFlexibleFederatedCredentialCreationPoller(client *federatedidentitycredential.FederatedIdentityCredentialClient, id beta.ApplicationIdFederatedIdentityCredentialId) *applicationFlexibleFederatedCredentialCreationPoller {
+func NewApplicationFlexibleFederatedCredentialCreationPoller(client *flexibleFederatedIdentityCredential.FederatedIdentityCredentialClient, id beta.ApplicationIdFederatedIdentityCredentialId) *applicationFlexibleFederatedCredentialCreationPoller {
 	return &applicationFlexibleFederatedCredentialCreationPoller{
 		client: client,
 		id:     id,
@@ -28,7 +25,7 @@ func NewApplicationFlexibleFederatedCredentialCreationPoller(client *federatedid
 }
 
 func (a applicationFlexibleFederatedCredentialCreationPoller) Poll(ctx context.Context) (*pollers.PollResult, error) {
-	resp, err := a.client.GetFederatedIdentityCredential(ctx, a.id, federatedidentitycredential.DefaultGetFederatedIdentityCredentialOperationOptions())
+	resp, err := a.client.GetFederatedIdentityCredential(ctx, a.id, flexibleFederatedIdentityCredential.DefaultGetFederatedIdentityCredentialOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return &pollers.PollResult{

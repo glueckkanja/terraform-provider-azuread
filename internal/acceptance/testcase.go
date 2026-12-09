@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package acceptance
@@ -135,8 +135,10 @@ func (td TestData) ResourceSequentialTest(t *testing.T, testResource types.TestR
 
 func RunTestsInSequence(t *testing.T, tests map[string]map[string]func(t *testing.T)) {
 	for group, m := range tests {
+		m := m
 		t.Run(group, func(t *testing.T) {
 			for name, tc := range m {
+				tc := tc
 				t.Run(name, func(t *testing.T) {
 					tc(t)
 				})
@@ -161,7 +163,7 @@ func (td TestData) runAcceptanceSequentialTest(t *testing.T, testCase resource.T
 
 func (td TestData) providers() map[string]func() (*schema.Provider, error) {
 	return map[string]func() (*schema.Provider, error){
-		"azuread": func() (*schema.Provider, error) {
+		"azuread": func() (*schema.Provider, error) { //nolint:unparam
 			azurerm := provider.AzureADProvider()
 			return azurerm, nil
 		},

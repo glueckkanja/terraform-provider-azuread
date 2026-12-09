@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -25,7 +25,6 @@ import (
 
 func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a single catalog role assignment within Azure Active Directory.",
 		CreateContext: accessPackageCatalogRoleAssignmentResourceCreate,
 		ReadContext:   accessPackageCatalogRoleAssignmentResourceRead,
 		DeleteContext: accessPackageCatalogRoleAssignmentResourceDelete,
@@ -46,7 +45,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"role_id": {
-				Description:  "The object ID of the catalog role you want to assign.",
+				Description:  "The object ID of the catalog role for this assignment",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -54,7 +53,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"principal_object_id": {
-				Description:  "The object ID of the principal for you want to create a role assignment. Supported object types are Users, Groups or Service Principals.",
+				Description:  "The object ID of the member principal",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -62,7 +61,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"catalog_id": {
-				Description:  "The ID of the Catalog this role assignment will be scoped to.",
+				Description:  "The unique ID of the access package catalog.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,

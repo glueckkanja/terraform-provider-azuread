@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package synchronization
@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -26,7 +25,6 @@ import (
 
 func synchronizationJobResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a synchronization job associated with a Service Principal (enterprise application) within Azure Active Directory.",
 		CreateContext: synchronizationJobResourceCreate,
 		ReadContext:   synchronizationJobResourceRead,
 		UpdateContext: synchronizationJobResourceUpdate,
@@ -41,11 +39,11 @@ func synchronizationJobResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateServicePrincipalIdSynchronizationJobID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -55,12 +53,13 @@ func synchronizationJobResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceSynchronizationJobInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceSynchronizationJobInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"service_principal_id": {
-				Description:  "The ID of the Service Principal for which this synchronization job should be created.",
+				Description:  "The ID of the service principal for which this synchronization job should be created",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -75,16 +74,15 @@ func synchronizationJobResource() *pluginsdk.Resource {
 			},
 
 			"enabled": {
-				Description: "Whether the provisioning job is enabled.",
+				Description: "Whether or not the synchronization job is enabled",
 				Type:        pluginsdk.TypeBool,
-				Optional:    true,
 				Default:     true,
+				Optional:    true,
 			},
 
 			"schedule": {
-				Description: "A `schedule` block, which describes when the synchronization job runs.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
+				Type:     pluginsdk.TypeList,
+				Computed: true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"expiration": {
@@ -100,7 +98,7 @@ func synchronizationJobResource() *pluginsdk.Resource {
 						},
 
 						"state": {
-							Description: "State of the job.",
+							Description: "State.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},

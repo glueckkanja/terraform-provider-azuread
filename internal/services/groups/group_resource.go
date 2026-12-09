@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
@@ -37,7 +37,6 @@ import (
 
 func groupResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a group within Azure Active Directory.",
 		CreateContext: groupResourceCreate,
 		ReadContext:   groupResourceReadFunc(false),
 		UpdateContext: groupResourceUpdate,
@@ -54,11 +53,11 @@ func groupResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := beta.ValidateGroupID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -68,19 +67,20 @@ func groupResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceGroupInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceGroupInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name for the group.",
+				Description:  "The display name for the group",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"administrative_unit_ids": {
-				Description: "The object IDs of administrative units in which the group is a member. If specified, new groups will be created in the scope of the first administrative unit and added to the others. If empty, new groups will be created at the tenant level.",
+				Description: "The administrative unit IDs in which the group should be. If empty, the group will be created at the tenant level.",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				Elem: &pluginsdk.Schema{
@@ -90,21 +90,21 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"assignable_to_role": {
-				Description: "Whether this group can be assigned to an Azure Active Directory role. Can only be set to `true` for security-enabled groups.",
+				Description: "Indicates whether this group can be assigned to an Azure Active Directory role. This property can only be `true` for security-enabled groups.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				ForceNew:    true,
 			},
 
 			"auto_subscribe_new_members": {
-				Description: "Whether new members added to the group will be auto-subscribed to receive email notifications. Can only be set for Unified groups.",
+				Description: "Indicates whether new members added to the group will be auto-subscribed to receive email notifications.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Computed:    true,
 			},
 
 			"behaviors": {
-				Description: "A set of behaviors for a Microsoft 365 group. See [official documentation](https://learn.microsoft.com/graph/group-set-options) for more details.",
+				Description: "The group behaviours for a Microsoft 365 group",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				ForceNew:    true,
@@ -115,13 +115,13 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"description": {
-				Description: "The description for the group.",
+				Description: "The description for the group",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},
 
 			"dynamic_membership": {
-				Description:   "An optional block to configure dynamic membership for the group.",
+				Description:   "An optional block to configure dynamic membership for the group. Cannot be used with `members`",
 				Type:          pluginsdk.TypeList,
 				Optional:      true,
 				MaxItems:      1,
@@ -129,13 +129,12 @@ func groupResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"enabled": {
-							Description: "Whether rule processing is `On` (true) or `Paused` (false).",
-							Type:        pluginsdk.TypeBool,
-							Required:    true,
+							Type:     pluginsdk.TypeBool,
+							Required: true,
 						},
 
 						"rule": {
-							Description:  "The rule that determines membership of this group. For more information, see official documentation on [membership rules syntax](https://learn.microsoft.com/azure/active-directory/enterprise-users/groups-dynamic-membership).",
+							Description:  "Rule to determine members for a dynamic group. Required when `group_types` contains 'DynamicMembership'",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: validation.StringLenBetween(0, 3072),
@@ -145,35 +144,35 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"external_senders_allowed": {
-				Description: "Whether people external to the organization can send messages to the group. Can only be set for Unified groups.",
+				Description: "Indicates whether people external to the organization can send messages to the group.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Computed:    true,
 			},
 
 			"hide_from_address_lists": {
-				Description: "Whether the group is displayed in certain parts of the Outlook user interface: in the Address Book, in address lists for selecting message recipients, and in the Browse Groups dialog for searching groups. Can only be set for Unified groups.",
+				Description: "Indicates whether the group is displayed in certain parts of the Outlook user interface: in the Address Book, in address lists for selecting message recipients, and in the Browse Groups dialog for searching groups.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Computed:    true,
 			},
 
 			"hide_from_outlook_clients": {
-				Description: "Whether the group is displayed in Outlook clients, such as Outlook for Windows and Outlook on the web. Can only be set for Unified groups.",
+				Description: "Indicates whether the group is displayed in Outlook clients, such as Outlook for Windows and Outlook on the web.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Computed:    true,
 			},
 
 			"mail_enabled": {
-				Description:  "Whether the group is a mail enabled, with a shared group mailbox. Only Microsoft 365 groups can be mail enabled (see the `types` property).",
+				Description:  "Whether the group is a mail enabled, with a shared group mailbox. At least one of `mail_enabled` or `security_enabled` must be specified. A group can be mail enabled _and_ security enabled",
 				Type:         pluginsdk.TypeBool,
 				Optional:     true,
 				AtLeastOneOf: []string{"mail_enabled", "security_enabled"},
 			},
 
 			"mail_nickname": {
-				Description:      "The mail alias for the group, unique in the organisation. Required for mail-enabled groups.",
+				Description:      "The mail alias for the group, unique in the organisation",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				Computed:         true,
@@ -182,12 +181,12 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"members": {
-				Description:   "A set of members who should be present in this group. Supported object types are Users, Groups or Service Principals.",
+				Description:   "A set of members who should be present in this group. Supported object types are Users, Groups or Service Principals",
 				Type:          pluginsdk.TypeSet,
 				Optional:      true,
 				Computed:      true,
-				Set:           pluginsdk.HashString,
 				ConflictsWith: []string{"dynamic_membership"},
+				Set:           pluginsdk.HashString,
 				Elem: &pluginsdk.Schema{
 					Type:         pluginsdk.TypeString,
 					ValidateFunc: validation.IsUUID,
@@ -195,7 +194,7 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"onpremises_group_type": {
-				Description:  "The on-premises group type that the AAD group will be written as, when writeback is enabled.",
+				Description:  "Indicates the target on-premise group type the group will be written back as",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -203,7 +202,7 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"owners": {
-				Description: "A set of object IDs of principals that will be granted ownership of the group. Supported object types are users or Service Principals. By default, the principal being used to execute Terraform is assigned as the sole owner. Groups cannot be created with no owners or have all their owners removed.",
+				Description: "A set of owners who own this group. Supported object types are Users or Service Principals",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				Computed:    true,
@@ -217,14 +216,14 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"prevent_duplicate_names": {
-				Description: "If `true`, will return an error if an existing group is found with the same name.",
+				Description: "If `true`, will return an error if an existing group is found with the same name",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     false,
 			},
 
 			"provisioning_options": {
-				Description: "A set of provisioning options for a Microsoft 365 group. See [official documentation](https://learn.microsoft.com/graph/group-set-options) for details.",
+				Description: "The group provisioning options for a Microsoft 365 group",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				ForceNew:    true,
@@ -235,21 +234,21 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"security_enabled": {
-				Description:  "Whether the group is a security group for controlling access to in-app resources. A Microsoft 365 group can be security enabled _and_ mail enabled (see the `types` property).",
+				Description:  "Whether the group is a security group for controlling access to in-app resources. At least one of `security_enabled` or `mail_enabled` must be specified. A group can be security enabled _and_ mail enabled",
 				Type:         pluginsdk.TypeBool,
 				Optional:     true,
 				AtLeastOneOf: []string{"mail_enabled", "security_enabled"},
 			},
 
 			"theme": {
-				Description:  "The colour theme for a Microsoft 365 group. By default, no theme is set.",
+				Description:  "The colour theme for a Microsoft 365 group",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringInSlice(possibleValuesForGroupTheme, false),
 			},
 
 			"types": {
-				Description: "A set of group types to configure for the group.",
+				Description: "A set of group types to configure for the group. `Unified` specifies a Microsoft 365 group. Required when `mail_enabled` is true",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				ForceNew:    true,
@@ -260,7 +259,7 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"visibility": {
-				Description:  "The group join policy and group content visibility. Only Microsoft 365 groups can have `Hiddenmembership` visibility and this value must be set when the group is created. By default, security groups will receive `Private` visibility and Microsoft 365 groups will receive `Public` visibility.",
+				Description:  "Specifies the group join policy and group content visibility",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -268,62 +267,62 @@ func groupResource() *pluginsdk.Resource {
 			},
 
 			"writeback_enabled": {
-				Description: "Whether the group will be written back to the configured on-premises Active Directory when Azure AD Connect is used.",
+				Description: "Whether this group should be synced from Azure AD to the on-premises directory when Azure AD Connect is used",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     false,
 			},
 
 			"mail": {
-				Description: "The SMTP address for the group.",
+				Description: "The SMTP address for the group",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"object_id": {
-				Description: "The object ID of the group.",
+				Description: "The object ID of the group",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"onpremises_domain_name": {
-				Description: "The on-premises FQDN, also called dnsDomainName, synchronised from the on-premises directory when Azure AD Connect is used.",
+				Description: "The on-premises FQDN, also called dnsDomainName, synchronized from the on-premises directory when Azure AD Connect is used",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"onpremises_netbios_name": {
-				Description: "The on-premises NetBIOS name, synchronised from the on-premises directory when Azure AD Connect is used.",
+				Description: "The on-premises NetBIOS name, synchronized from the on-premises directory when Azure AD Connect is used",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"onpremises_sam_account_name": {
-				Description: "The on-premises SAM account name, synchronised from the on-premises directory when Azure AD Connect is used.",
+				Description: "The on-premises SAM account name, synchronized from the on-premises directory when Azure AD Connect is used",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"onpremises_security_identifier": {
-				Description: "The on-premises security identifier (SID), synchronised from the on-premises directory when Azure AD Connect is used.",
+				Description: "The on-premises security identifier (SID), synchronized from the on-premises directory when Azure AD Connect is used",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"onpremises_sync_enabled": {
-				Description: "Whether this group is synchronised from an on-premises directory (`true`), no longer synchronised (`false`), or has never been synchronised (`null`).",
+				Description: "Whether this group is synchronized from an on-premises directory (true), no longer synchronized (false), or has never been synchronized (null)",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
 
 			"preferred_language": {
-				Description: "The preferred language for a Microsoft 365 group, in ISO 639-1 notation.",
+				Description: "The preferred language for a Microsoft 365 group, in ISO 639-1 notation",
 				Type:        pluginsdk.TypeString,
 				Computed:    true, // API always returns "preferredLanguage should not be set"
 			},
 
 			"proxy_addresses": {
-				Description: "List of email addresses for the group that direct to the same group mailbox.",
+				Description: "Email addresses for the group that direct to the same group mailbox",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -606,14 +605,14 @@ func groupResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta in
 					if response.WasBadRequest(resp.HttpResponse) && regexp.MustCompile(groupDuplicateValueError).MatchString(err.Error()) {
 						// Retry the group creation, without the calling principal as owner
 						ownersWithoutCallingPrincipal := make([]string, 0)
-						for _, o := range pointer.From(properties.Owners_ODataBind) {
+						for _, o := range *properties.Owners_ODataBind {
 							if o != callerODataId {
 								ownersWithoutCallingPrincipal = append(ownersWithoutCallingPrincipal, o)
 							}
 						}
 
 						// No point in retrying if the caller wasn't specified as an owner
-						if len(ownersWithoutCallingPrincipal) == len(pointer.From(properties.Owners_ODataBind)) {
+						if len(ownersWithoutCallingPrincipal) == len(*properties.Owners) {
 							log.Printf("[DEBUG] Not retrying group creation for %q within %s as owner was not specified", displayName, administrativeUnitId)
 							return tf.ErrorDiagF(err, "Creating group in %s", administrativeUnitId)
 						}
@@ -646,6 +645,7 @@ func groupResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta in
 					return tf.ErrorDiagF(errors.New("returned model was not a group"), "Creating group in %s", administrativeUnitId)
 				}
 				groupObjectId = pointer.From(newGroup.Id)
+
 			} else {
 				ref := beta.ReferenceCreate{
 					ODataId: pointer.To(fmt.Sprintf("%s%s", client.Client.BaseUri, beta.NewDirectoryObjectID(groupObjectId).ID())),
@@ -655,6 +655,7 @@ func groupResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta in
 				}
 			}
 		}
+
 	} else {
 		options := groupBeta.CreateGroupOperationOptions{
 			RetryFunc: func(resp *http.Response, o *odata.OData) (bool, error) {
@@ -795,7 +796,7 @@ func groupResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta in
 		// The following unified group properties in this block only support delegated authentication.
 		// Application-authenticated requests will return a 4xx error, so we only
 		// set these when explicitly configured, as they each default to false anyway
-		// See https://learn.microsoft.com/graph/known-issues#groups
+		// See https://docs.microsoft.com/en-us/graph/known-issues#groups
 
 		// AllowExternalSenders can only be set in its own PATCH request; including other properties returns a 400
 		if allowExternalSenders, ok := d.GetOkExists("external_senders_allowed"); ok { //nolint:staticcheck
@@ -994,7 +995,7 @@ func groupResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta in
 		// The unified group properties in this block only support delegated auth
 		// Application-authenticated requests will return a 403 or 404 error, so we
 		// only set these when explicitly configured, and when the value differs.
-		// See https://learn.microsoft.com/graph/known-issues#groups
+		// See https://docs.microsoft.com/en-us/graph/known-issues#groups
 		extra, err := groupGetAdditional(ctx, client, *id)
 		if err != nil {
 			return tf.ErrorDiagF(err, "Retrieving extra fields for %s", id)

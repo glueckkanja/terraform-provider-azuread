@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -30,7 +30,6 @@ import (
 
 func accessPackageResourcePackageAssociationResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages the resources added to access packages within Identity Governance in Azure Active Directory.",
 		CreateContext: accessPackageResourcePackageAssociationResourceCreate,
 		ReadContext:   accessPackageResourcePackageAssociationResourceRead,
 		DeleteContext: accessPackageResourcePackageAssociationResourceDelete,
@@ -45,7 +44,7 @@ func accessPackageResourcePackageAssociationResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"access_package_id": {
-				Description:  "The ID of access package this resource association is configured to.",
+				Description:  "The ID of access package this resource association is configured to",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -53,7 +52,7 @@ func accessPackageResourcePackageAssociationResource() *pluginsdk.Resource {
 			},
 
 			"catalog_resource_association_id": {
-				Description:  "The ID of the catalog association from the `azuread_access_package_resource_catalog_association` resource.",
+				Description:  "The ID of the access package catalog association",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -61,7 +60,7 @@ func accessPackageResourcePackageAssociationResource() *pluginsdk.Resource {
 			},
 
 			"access_type": {
-				Description:   "The role of access type to the specified resource. Cannot be used together with `resource_role_origin_id`.",
+				Description:   "The role of access type to the specified resource. Valid values are `Member`, `Owner`, `Eligible Member` and `Eligible Owner`. Cannot be used together with `resource_role_origin_id`",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				ForceNew:      true,
@@ -78,7 +77,7 @@ func accessPackageResourcePackageAssociationResource() *pluginsdk.Resource {
 			},
 
 			"resource_role_origin_id": {
-				Description:   "The origin ID of the resource role (AppRole ID) for `AadApplication` resources. Cannot be used together with `access_type`.",
+				Description:   "The origin ID of the resource role (AppRole ID) for application resources. Cannot be used together with `access_type`",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				ForceNew:      true,
@@ -87,7 +86,7 @@ func accessPackageResourcePackageAssociationResource() *pluginsdk.Resource {
 			},
 
 			"resource_role_display_name": {
-				Description: "The display name of the resource role. Only set when `resource_role_origin_id` is used.",
+				Description: "The display name of the resource role",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},

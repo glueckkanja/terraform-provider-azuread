@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package conditionalaccess
@@ -8,7 +8,6 @@ import (
 	"errors"
 	"log"
 	"reflect"
-	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -25,7 +24,6 @@ import (
 
 func namedLocationResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a Named Location within Azure Active Directory.",
 		CreateContext: namedLocationResourceCreate,
 		ReadContext:   namedLocationResourceRead,
 		UpdateContext: namedLocationResourceUpdate,
@@ -40,11 +38,11 @@ func namedLocationResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateIdentityConditionalAccessNamedLocationID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -54,19 +52,18 @@ func namedLocationResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceNamedLocationInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceNamedLocationInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The friendly name for this named location.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"ip": {
-				Description:  "An `ip` block, which configures an IP-based named location.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				ForceNew:     true,
@@ -75,9 +72,8 @@ func namedLocationResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"ip_ranges": {
-							Description: "List of IP address ranges in IPv4 CIDR format (e.g. `1.2.3.4/32`) or any allowable IPv6 format from IETF RFC596. Each CIDR prefix must be `/8` or larger.",
-							Type:        pluginsdk.TypeList,
-							Required:    true,
+							Type:     pluginsdk.TypeList,
+							Required: true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: validation.PrefixLengthAtLeast(8),
@@ -85,16 +81,14 @@ func namedLocationResource() *pluginsdk.Resource {
 						},
 
 						"trusted": {
-							Description: "Whether the named location is trusted.",
-							Type:        pluginsdk.TypeBool,
-							Optional:    true,
+							Type:     pluginsdk.TypeBool,
+							Optional: true,
 						},
 					},
 				},
 			},
 
 			"country": {
-				Description:  "A `country` block, which configures a country-based named location.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				ForceNew:     true,
@@ -103,9 +97,8 @@ func namedLocationResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"countries_and_regions": {
-							Description: "List of countries and/or regions in two-letter format specified by ISO 3166-2.",
-							Type:        pluginsdk.TypeList,
-							Required:    true,
+							Type:     pluginsdk.TypeList,
+							Required: true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: validation.StringIsNotEmpty,
@@ -113,24 +106,22 @@ func namedLocationResource() *pluginsdk.Resource {
 						},
 
 						"include_unknown_countries_and_regions": {
-							Description: "Whether IP addresses that don't map to a country or region should be included in the named location.",
-							Type:        pluginsdk.TypeBool,
-							Optional:    true,
+							Type:     pluginsdk.TypeBool,
+							Optional: true,
 						},
 
 						"country_lookup_method": {
-							Description:  "Method of detecting country the user is located in.",
 							Type:         pluginsdk.TypeString,
-							Optional:     true,
 							Default:      stable.CountryLookupMethodType_ClientIPAddress,
 							ValidateFunc: validation.StringInSlice(stable.PossibleValuesForCountryLookupMethodType(), false),
+							Optional:     true,
 						},
 					},
 				},
 			},
 
 			"object_id": {
-				Description: "The object ID of the named location.",
+				Description: "The object ID of the named location",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -143,9 +134,6 @@ func namedLocationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData,
 
 	if v, ok := d.GetOk("ip"); ok {
 		properties := expandIPNamedLocation(v.([]interface{}))
-		if properties == nil {
-			return tf.ErrorDiagF(errors.New("expanding `ip` block returned nil"), "Could not create named location")
-		}
 		properties.DisplayName = pointer.To(d.Get("display_name").(string))
 
 		resp, err := client.CreateConditionalAccessNamedLocation(ctx, *properties, conditionalaccessnamedlocation.DefaultCreateConditionalAccessNamedLocationOperationOptions())
@@ -173,11 +161,9 @@ func namedLocationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData,
 		}
 
 		d.SetId(id.ID())
+
 	} else if v, ok = d.GetOk("country"); ok {
 		properties := expandCountryNamedLocation(v.([]interface{}))
-		if properties == nil {
-			return tf.ErrorDiagF(errors.New("expanding `country` block returned nil"), "Could not create named location")
-		}
 		properties.DisplayName = pointer.To(d.Get("display_name").(string))
 
 		resp, err := client.CreateConditionalAccessNamedLocation(ctx, *properties, conditionalaccessnamedlocation.DefaultCreateConditionalAccessNamedLocationOperationOptions())
@@ -203,6 +189,7 @@ func namedLocationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData,
 		if err := consistency.WaitForUpdateDelayStart(ctx, time.Second*15, countryNamedLocationWait(client, &id, v)); err != nil {
 			return tf.ErrorDiagF(err, "waiting for creation of %s", id)
 		}
+
 	} else {
 		return tf.ErrorDiagF(errors.New("one of `ip` or `country` must be specified"), "Unable to determine named location type")
 	}
@@ -220,9 +207,6 @@ func namedLocationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData,
 
 	if v, ok := d.GetOk("ip"); ok {
 		properties := expandIPNamedLocation(v.([]interface{}))
-		if properties == nil {
-			return tf.ErrorDiagF(errors.New("expanding `ip` block returned nil"), "Updating %s", id)
-		}
 
 		if d.HasChange("display_name") {
 			properties.DisplayName = pointer.To(d.Get("display_name").(string))
@@ -235,11 +219,9 @@ func namedLocationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData,
 		if err := consistency.WaitForUpdate(ctx, ipNamedLocationWait(client, id, v)); err != nil {
 			return tf.ErrorDiagF(err, "waiting for update of %s", id)
 		}
+
 	} else if v, ok := d.GetOk("country"); ok {
 		properties := expandCountryNamedLocation(v.([]interface{}))
-		if properties == nil {
-			return tf.ErrorDiagF(errors.New("expanding `country` block returned nil"), "Updating %s", id)
-		}
 
 		if d.HasChange("display_name") {
 			properties.DisplayName = pointer.To(d.Get("display_name").(string))

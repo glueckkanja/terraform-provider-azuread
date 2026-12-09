@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications_test
@@ -119,8 +119,8 @@ func (r ApplicationFlexibleFederatedIdentityCredentialResource) basic(data accep
 
 resource "azuread_application_flexible_federated_identity_credential" "test" {
   application_id             = azuread_application.test.id
-  display_name               = "acctest-hashitown.example.com-%[2]s"
-  claims_matching_expression = "claims['sub'] matches 'repo:contoso/contoso-repo:ref:refs/heads/*' and claims['repository_id'] eq '123456789'"
+  display_name               = "hashitown.example.com-%[2]s"
+  claims_matching_expression = "claims['sub'] matches 'repo:contoso/contoso-repo:ref:refs/heads/*' and claims['job_workflow_ref'] matches 'contoso/contoso-prod/.github/workflows/*.yml@refs/heads/main'"
   audience                   = "api://HashiTownLikesAzureAD"
   issuer                     = "https://token.actions.githubusercontent.com"
 }
@@ -133,8 +133,8 @@ func (r ApplicationFlexibleFederatedIdentityCredentialResource) complete(data ac
 
 resource "azuread_application_flexible_federated_identity_credential" "test" {
   application_id             = azuread_application.test.id
-  display_name               = "acctest-hashitown.example.com-%[2]s"
-  claims_matching_expression = "claims['sub'] matches 'repo:contoso/contoso-repo:ref:refs/heads/*' and claims['repository_id'] eq '987654321'"
+  display_name               = "hashitown.example.com-%[2]s"
+  claims_matching_expression = "claims['sub'] matches 'repo:contoso/contoso-repo:ref:refs/heads/*' and claims['job_workflow_ref'] matches 'contoso/contoso-prod/.github/workflows/update.yml@refs/heads/main'"
   description                = "Funtime tokens for HashiTown"
   audience                   = "api://HashiTownLikesAzureAD"
   issuer                     = "https://token.actions.githubusercontent.com"

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications_test
@@ -7,7 +7,6 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
-	"slices"
 	"testing"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/acceptance"
@@ -111,8 +110,10 @@ func (r ApplicationIdentifierUriResource) Exists(ctx context.Context, clients *c
 		return pointer.To(false), nil
 	}
 
-	if slices.Contains(*app.IdentifierUris, string(uriFromIdSegment)) {
-		return pointer.To(true), nil
+	for _, existingUri := range *app.IdentifierUris {
+		if existingUri == string(uriFromIdSegment) {
+			return pointer.To(true), nil
+		}
 	}
 
 	return pointer.To(false), nil

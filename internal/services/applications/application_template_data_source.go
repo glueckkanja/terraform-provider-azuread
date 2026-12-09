@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -22,7 +22,6 @@ import (
 
 func applicationTemplateDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Use this data source to access information about an Application Template from the [Azure AD App Gallery](https://azuremarketplace.microsoft.com/en-US/marketplace/apps/category/azure-active-directory-apps).",
 		ReadContext: applicationTemplateDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -31,25 +30,25 @@ func applicationTemplateDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"template_id": {
-				Description:      "The ID of the templated application.",
+				Description:      "The application template's ID",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				Computed:         true,
-				ValidateDiagFunc: validation.ValidateDiag(validation.IsUUID),
 				ExactlyOneOf:     []string{"display_name", "template_id"},
+				ValidateDiagFunc: validation.ValidateDiag(validation.IsUUID),
 			},
 
 			"display_name": {
-				Description:      "The display name of the templated application.",
+				Description:      "The display name for the application template",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				Computed:         true,
-				ValidateDiagFunc: validation.ValidateDiag(validation.StringIsNotEmpty),
 				ExactlyOneOf:     []string{"display_name", "template_id"},
+				ValidateDiagFunc: validation.ValidateDiag(validation.StringIsNotEmpty),
 			},
 
 			"categories": {
-				Description: "List of categories for this templated application.",
+				Description: "List of categories for this templated application",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -58,25 +57,25 @@ func applicationTemplateDataSource() *pluginsdk.Resource {
 			},
 
 			"homepage_url": {
-				Description: "Home page URL of the templated application.",
+				Description: "Home page URL of the templated application",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"logo_url": {
-				Description: "URL to retrieve the logo for this templated application.",
+				Description: "URL to retrieve the logo for this templated application",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"publisher": {
-				Description: "Name of the publisher for this templated application.",
+				Description: "Name of the publisher for this templated application",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"supported_provisioning_types": {
-				Description: "List of provisioning modes supported by this templated application.",
+				Description: "The provisioning modes supported by this templated application",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -85,7 +84,7 @@ func applicationTemplateDataSource() *pluginsdk.Resource {
 			},
 
 			"supported_single_sign_on_modes": {
-				Description: "List of single sign on modes supported by this templated application.",
+				Description: "The single sign on modes supported by this templated application",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -123,17 +122,16 @@ func applicationTemplateDataSourceRead(ctx context.Context, d *pluginsdk.Resourc
 			return tf.ErrorDiagF(err, "Listing application templates for filter %q", *options.Filter)
 		}
 
-		templates := pointer.From(resp.Model)
 		switch {
-		case len(templates) == 0:
+		case resp.Model == nil || len(*resp.Model) == 0:
 			return tf.ErrorDiagF(fmt.Errorf("no application templates found matching filter: %q", *options.Filter), "Application template not found")
-		case len(templates) > 1:
+		case len(*resp.Model) > 1:
 			return tf.ErrorDiagF(fmt.Errorf("found multiple application templates matching filter: %q", *options.Filter), "Multiple application templates found")
 		}
 
-		template = &templates[0]
+		template = &(*resp.Model)[0]
 		if templateDisplayName := template.DisplayName.GetOrZero(); !strings.EqualFold(templateDisplayName, displayName) {
-			return tf.ErrorDiagF(fmt.Errorf("DisplayName does not match (%q != %q) for application template matching filter: %q", templateDisplayName, displayName, *options.Filter), "Bad API Response")
+			return tf.ErrorDiagF(fmt.Errorf("DisplayName does not match (%q != %q) for application tempate matching filter: %q", templateDisplayName, displayName, *options.Filter), "Bad API Response")
 		}
 	}
 
@@ -145,7 +143,7 @@ func applicationTemplateDataSourceRead(ctx context.Context, d *pluginsdk.Resourc
 		return tf.ErrorDiagF(fmt.Errorf("ID returned for application template is nil"), "Bad API Response")
 	}
 
-	d.SetId(*template.Id) // azignore:AZR001 - the data source ID is the bare template ID and is relied upon by users
+	d.SetId(*template.Id)
 
 	tf.Set(d, "categories", tf.FlattenStringSlicePtr(template.Categories))
 	tf.Set(d, "display_name", template.DisplayName.GetOrZero())

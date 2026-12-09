@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -24,7 +24,6 @@ import (
 
 func applicationPreAuthorizedResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages client applications that are pre-authorized with the specified permissions to access an application's APIs without requiring user consent.",
 		CreateContext: applicationPreAuthorizedResourceCreate,
 		ReadContext:   applicationPreAuthorizedResourceRead,
 		UpdateContext: applicationPreAuthorizedResourceUpdate,
@@ -44,7 +43,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"application_id": {
-				Description:  "The resource ID of the application for which permissions are being authorized.",
+				Description:  "The resource ID of the application to which this pre-authorized application should be added",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -52,7 +51,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 			},
 
 			"authorized_client_id": {
-				Description:  "The client ID of the application being authorized.",
+				Description:  "The client ID of the pre-authorized application",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -60,7 +59,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 			},
 
 			"permission_ids": {
-				Description: "A set of permission scope IDs required by the authorized application.",
+				Description: "The IDs of the permission scopes required by the pre-authorized application",
 				Type:        pluginsdk.TypeSet,
 				Required:    true,
 				Elem: &pluginsdk.Schema{

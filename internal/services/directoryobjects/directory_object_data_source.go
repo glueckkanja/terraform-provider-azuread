@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryobjects
@@ -20,7 +20,6 @@ import (
 
 func directoryObjectDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Retrieves the OData type for a generic directory object having the provided object ID.",
 		ReadContext: directoryObjectDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -29,14 +28,14 @@ func directoryObjectDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"object_id": {
-				Description:  "The Object ID of the directory object to look up.",
+				Description:  "The object ID of the Directory Object",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.IsUUID,
 			},
 
 			"type": {
-				Description: "The shortened OData type of the directory object.",
+				Description: "The OData type of the Directory Object",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},

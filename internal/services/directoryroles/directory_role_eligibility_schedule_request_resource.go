@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -28,7 +28,6 @@ import (
 
 func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages a single directory role eligibility schedule request within Azure Active Directory.",
 		CreateContext: directoryRoleEligibilityScheduleRequestResourceCreate,
 		ReadContext:   directoryRoleEligibilityScheduleRequestResourceRead,
 		DeleteContext: directoryRoleEligibilityScheduleRequestResourceDelete,
@@ -48,7 +47,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"role_definition_id": {
-				Description:  "The template ID (in the case of built-in roles) or object ID (in the case of custom roles) of the directory role you want to assign.",
+				Description:  "The object ID of the directory role for this role eligibility schedule request",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -56,7 +55,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 			},
 
 			"principal_id": {
-				Description:  "The object ID of the principal to granted the role eligibility.",
+				Description:  "The object ID of the member principal",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -64,7 +63,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 			},
 
 			"directory_scope_id": {
-				Description:  "Identifier of the directory object representing the scope of the role eligibility.",
+				Description:  "Identifier of the directory object representing the scope of the role eligibility schedule request",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -72,7 +71,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 			},
 
 			"justification": {
-				Description:  "Justification for why the principal is granted the role eligibility.",
+				Description:  "Justification for why the role is assigned",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,

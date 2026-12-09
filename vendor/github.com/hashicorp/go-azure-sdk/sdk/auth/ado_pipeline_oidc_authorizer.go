@@ -11,9 +11,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"golang.org/x/oauth2"
-
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
+	"golang.org/x/oauth2"
 )
 
 const (
@@ -109,10 +108,7 @@ func (a *ADOPipelineOIDCAuthorizer) adoPipelineAssertion(ctx context.Context, _ 
 		return nil, fmt.Errorf("adoPipelineAssertion: cannot request token: %v", err)
 	}
 
-	defer func(Body io.ReadCloser) {
-		_ = Body.Close()
-	}(resp.Body)
-
+	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
 		return nil, fmt.Errorf("adoPipelineAssertion: cannot parse response: %v", err)

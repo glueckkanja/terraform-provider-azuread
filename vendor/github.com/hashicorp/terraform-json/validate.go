@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright (c) HashiCorp, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
 package tfjson
@@ -44,7 +44,6 @@ const (
 type Diagnostic struct {
 	Severity DiagnosticSeverity `json:"severity,omitempty"`
 
-	Address string `json:"address,omitempty"`
 	Summary string `json:"summary,omitempty"`
 	Detail  string `json:"detail,omitempty"`
 	Range   *Range `json:"range,omitempty"`
@@ -138,10 +137,6 @@ func (vo *ValidateOutput) Validate() error {
 	return nil
 }
 
-// UnmarshalJSON implements json.Unmarshaler for ValidateOutput.
-//
-// As per established convention this method should only ever
-// be invoked *indirectly* via [encoding/json] library.
 func (vo *ValidateOutput) UnmarshalJSON(b []byte) error {
 	type rawOutput ValidateOutput
 	var schemas rawOutput

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -35,10 +35,6 @@ func (r ApplicationFallbackPublicClientResource) ResourceType() string {
 	return "azuread_application_fallback_public_client"
 }
 
-func (r ApplicationFallbackPublicClientResource) Description() string {
-	return "Manages the Fallback Public Client setting for an application registration."
-}
-
 func (r ApplicationFallbackPublicClientResource) ModelObject() interface{} {
 	return &ApplicationFallbackPublicClientModel{}
 }
@@ -46,7 +42,7 @@ func (r ApplicationFallbackPublicClientResource) ModelObject() interface{} {
 func (r ApplicationFallbackPublicClientResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Description:  "The resource ID of the application registration.",
+			Description:  "The resource ID of the application to which the fallback public client setting should be applied",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -54,11 +50,11 @@ func (r ApplicationFallbackPublicClientResource) Arguments() map[string]*plugins
 		},
 
 		"enabled": {
-			Description: "Whether to enable the application as a fallback public client.",
+			Description: "Specifies explicitly whether the application is a public client. Appropriate for apps using token grant flows that don't use a redirect URI",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 			Default:     false,
+			ForceNew:    true,
 		},
 	}
 }

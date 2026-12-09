@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
@@ -18,7 +18,7 @@ import (
 func groupDefaultMailNickname() string {
 	charSet := "0123456789abcdef"
 	result := make([]byte, 9)
-	for i := range 9 {
+	for i := 0; i < 9; i++ {
 		result[i] = charSet[rand.Intn(len(charSet))]
 	}
 	resultString := string(result)

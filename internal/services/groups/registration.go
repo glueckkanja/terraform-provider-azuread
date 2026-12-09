@@ -1,12 +1,9 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
 
-import (
-	"github.com/glueckkanja/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
-	"github.com/glueckkanja/terraform-provider-azuread/internal/sdk"
-)
+import "github.com/glueckkanja/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
 
 type Registration struct{}
 
@@ -39,19 +36,7 @@ func (r Registration) SupportedDataSources() map[string]*pluginsdk.Resource {
 func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 	return map[string]*pluginsdk.Resource{
 		"azuread_group":                 groupResource(),
-		"azuread_group_member":          groupMemberResource(),
 		"azuread_group_without_members": groupWithoutMembersResource(),
-	}
-}
-
-// DataSources returns the typed Data Sources supported by this Service
-func (r Registration) DataSources() []sdk.DataSource {
-	return []sdk.DataSource{}
-}
-
-// Resources returns the typed Resources supported by this Service
-func (r Registration) Resources() []sdk.Resource {
-	return []sdk.Resource{
-		GroupLicenseResource{},
+		"azuread_group_member":          groupMemberResource(),
 	}
 }

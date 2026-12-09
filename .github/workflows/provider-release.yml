@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   goreleaser:
-    runs-on: ubuntu-latest-8cpu
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
@@ -22,9 +22,9 @@ jobs:
 
       # Install Tools
       - name: Install aqua, which install required tools
-        uses: aquaproj/aqua-installer@c4b4103e24fc1a5271e45efb5e80190c7871362a # v4.2.0
+        uses: aquaproj/aqua-installer@d1fe50798dbadd4eb5b98957290ca175f6b4870f # v4.0.2
         with:
-          aqua_version: v2.66.1
+          aqua_version: v2.53.4
         env:
           AQUA_GITHUB_TOKEN: ${{github.token}} # include token to prevent GitHub rate limit
 
@@ -44,9 +44,7 @@ jobs:
 
       - name: Run GoReleaser
         run: |
-          # Each target peaks at ~5 GB compiling go-azure-sdk common-types with Go 1.27; at the default
-          # parallelism (nproc) the runner runs out of memory and is shut down (exit 143). 4 peaks at ~20 GB of 32 GB.
-          goreleaser release --clean --parallelism 4
+          goreleaser release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}

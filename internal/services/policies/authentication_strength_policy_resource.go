@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2019, 2026
+// Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
 package policies
@@ -28,7 +28,6 @@ import (
 
 func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description:   "Manages an Authentication Strength Policy within Azure Active Directory.",
 		CreateContext: authenticationStrengthPolicyCreate,
 		ReadContext:   authenticationStrengthPolicyRead,
 		UpdateContext: authenticationStrengthPolicyUpdate,
@@ -43,11 +42,11 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidatePolicyAuthenticationStrengthPolicyID(id, "id"); len(errs) > 0 {
-				var out strings.Builder
+				out := ""
 				for _, err := range errs {
-					out.WriteString(err.Error())
+					out += err.Error()
 				}
-				return errors.New(out.String())
+				return errors.New(out)
 			}
 			return nil
 		}),
@@ -57,25 +56,26 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAuthenticationStrengthPolicyInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAuthenticationStrengthPolicyInstanceStateUpgradeV0,
+				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The friendly name for this authentication strength policy.",
+				Description:  "The display name for the authentication strength policy",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Description: "The description for this authentication strength policy.",
+				Description: "The description for the authentication strength policy",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},
 
 			"allowed_combinations": {
-				Description: "List of allowed authentication methods for this authentication strength policy.",
+				Description: "The allowed MFA methods for this policy",
 				Type:        pluginsdk.TypeSet,
 				Required:    true,
 				Elem: &pluginsdk.Schema{
@@ -85,8 +85,8 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 						if !ok {
 							return nil, []error{fmt.Errorf("expected a string value for %q", k)}
 						}
-						split := strings.SplitSeq(val, ",")
-						for s := range split {
+						split := strings.Split(val, ",")
+						for _, s := range split {
 							if !slices.Contains(stable.PossibleValuesForAuthenticationMethodModes(), strings.TrimSpace(s)) {
 								return nil, []error{fmt.Errorf("unrecognized authentication method %q in %q", s, k)}
 							}
@@ -94,12 +94,6 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 						return nil, nil
 					},
 				},
-			},
-
-			"object_id": {
-				Description: "The object ID of the authentication strength policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
 			},
 		},
 	}
@@ -206,12 +200,11 @@ func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.Resource
 	}
 	authenticationStrengthPolicy := resp.Model
 	if authenticationStrengthPolicy == nil {
-		return tf.ErrorDiagF(errors.New("bad API response"), "Result is nil")
+		return tf.ErrorDiagF(errors.New("Bad API response"), "Result is nil")
 	}
 
 	tf.Set(d, "display_name", pointer.From(authenticationStrengthPolicy.DisplayName))
 	tf.Set(d, "description", authenticationStrengthPolicy.Description.GetOrZero())
-	tf.Set(d, "object_id", pointer.From(authenticationStrengthPolicy.Id))
 
 	allowedCombinations := make([]string, 0)
 	for _, v := range pointer.From(authenticationStrengthPolicy.AllowedCombinations) {

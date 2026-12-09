@@ -69,7 +69,6 @@ func (ccr *ccResolverWrapper) start() error {
 	errCh := make(chan error)
 	ccr.serializer.TrySchedule(func(ctx context.Context) {
 		if ctx.Err() != nil {
-			errCh <- ctx.Err()
 			return
 		}
 		opts := resolver.BuildOptions{
@@ -188,7 +187,7 @@ func (ccr *ccResolverWrapper) ParseServiceConfig(scJSON string) *serviceconfig.P
 // addChannelzTraceEvent adds a channelz trace event containing the new
 // state received from resolver implementations.
 func (ccr *ccResolverWrapper) addChannelzTraceEvent(s resolver.State) {
-	if !logger.V(2) && !channelz.IsOn() {
+	if !logger.V(0) && !channelz.IsOn() {
 		return
 	}
 	var updates []string
