@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -20,6 +20,7 @@ import (
 
 func directoryRoleTemplatesDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description: "Use this data source to access information about directory role templates within Azure Active Directory.",
 		ReadContext: directoryRoleTemplatesDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -28,7 +29,7 @@ func directoryRoleTemplatesDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"object_ids": {
-				Description: "The object IDs of the role templates",
+				Description: "The object IDs of the role templates.",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Schema{
@@ -37,25 +38,25 @@ func directoryRoleTemplatesDataSource() *pluginsdk.Resource {
 			},
 
 			"role_templates": {
-				Description: "A list of role templates",
+				Description: "A list of role templates.",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"display_name": {
-							Description: "The display name of the directory role template",
+							Description: "The display name of the directory role template.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"description": {
-							Description: "The description of the directory role template",
+							Description: "The description of the directory role template.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"object_id": {
-							Description: "The object ID of the directory role template",
+							Description: "The object ID of the directory role template.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package conditionalaccess
@@ -16,18 +16,21 @@ import (
 
 func schemaConditionalAccessFilter() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
-		Type:     pluginsdk.TypeList,
-		Optional: true,
-		MaxItems: 1,
+		Description: "A `filter` block, which includes or excludes the items that match a rule.",
+		Type:        pluginsdk.TypeList,
+		Optional:    true,
+		MaxItems:    1,
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"mode": {
+					Description:  "Whether to include in, or exclude from, matching items from the policy.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringInSlice(stable.PossibleValuesForFilterMode(), false),
 				},
 
 				"rule": {
+					Description:  "Condition filter to match items.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -64,7 +67,7 @@ func flattenConditionalAccessConditionSet(in *stable.ConditionalAccessConditionS
 
 	insiderRiskLevels := ""
 	if in.InsiderRiskLevels != nil {
-		insiderRiskLevels = string(pointer.From(in.InsiderRiskLevels))
+		insiderRiskLevels = pointer.FromEnum(in.InsiderRiskLevels)
 	}
 
 	return []interface{}{
@@ -91,6 +94,7 @@ func flattenConditionalAccessApplications(in stable.ConditionalAccessApplication
 			"included_applications": tf.FlattenStringSlicePtr(in.IncludeApplications),
 			"excluded_applications": tf.FlattenStringSlicePtr(in.ExcludeApplications),
 			"included_user_actions": tf.FlattenStringSlicePtr(in.IncludeUserActions),
+			"filter":                flattenConditionalAccessFilter(in.ApplicationFilter),
 		},
 	}
 }
@@ -214,7 +218,7 @@ func flattenConditionalAccessSessionControls(in *stable.ConditionalAccessSession
 
 	cloudAppSecurity := ""
 	if in.CloudAppSecurity != nil {
-		cloudAppSecurity = string(pointer.From(in.CloudAppSecurity.CloudAppSecurityType))
+		cloudAppSecurity = pointer.FromEnum(in.CloudAppSecurity.CloudAppSecurityType)
 	}
 
 	disableResilienceDefaults := false
@@ -232,13 +236,13 @@ func flattenConditionalAccessSessionControls(in *stable.ConditionalAccessSession
 			signInFrequencyPeriod = string(*in.SignInFrequency.Type)
 		}
 
-		signInFrequencyAuthenticationType = string(pointer.From(in.SignInFrequency.AuthenticationType))
-		signInFrequencyInterval = string(pointer.From(in.SignInFrequency.FrequencyInterval))
+		signInFrequencyAuthenticationType = pointer.FromEnum(in.SignInFrequency.AuthenticationType)
+		signInFrequencyInterval = pointer.FromEnum(in.SignInFrequency.FrequencyInterval)
 	}
 
 	persistentBrowserMode := ""
 	if in.PersistentBrowser != nil {
-		persistentBrowserMode = string(pointer.From(in.PersistentBrowser.Mode))
+		persistentBrowserMode = pointer.FromEnum(in.PersistentBrowser.Mode)
 	}
 
 	return []interface{}{
@@ -274,7 +278,7 @@ func flattenGuestsOrExternalUsers(in *stable.ConditionalAccessGuestsOrExternalUs
 	}
 
 	guestOrExternalUserTypes := make([]string, 0)
-	for _, v := range strings.Split(string(pointer.From(in.GuestOrExternalUserTypes)), ",") {
+	for v := range strings.SplitSeq(pointer.FromEnum(in.GuestOrExternalUserTypes), ",") {
 		guestOrExternalUserTypes = append(guestOrExternalUserTypes, strings.TrimSpace(v))
 	}
 
@@ -306,10 +310,7 @@ func flattenCountryNamedLocation(in *stable.CountryNamedLocation) []interface{} 
 		return []interface{}{}
 	}
 
-	includeUnknown := false
-	if in.IncludeUnknownCountriesAndRegions != nil {
-		includeUnknown = *in.IncludeUnknownCountriesAndRegions
-	}
+	includeUnknown := pointer.From(in.IncludeUnknownCountriesAndRegions)
 
 	countryLookupMethod := stable.CountryLookupMethodType_ClientIPAddress
 	if in.CountryLookupMethod != nil {
@@ -330,10 +331,7 @@ func flattenIPNamedLocation(in *stable.IPNamedLocation) []interface{} {
 		return []interface{}{}
 	}
 
-	trusted := false
-	if in.IsTrusted != nil {
-		trusted = *in.IsTrusted
-	}
+	trusted := pointer.From(in.IsTrusted)
 
 	return []interface{}{
 		map[string]interface{}{
@@ -372,7 +370,7 @@ func flattenAuthenticationFlowTransferMethods(in *stable.ConditionalAccessAuthen
 		return result
 	}
 
-	for _, m := range strings.Split(pointer.FromEnum(in.TransferMethods), ",") {
+	for m := range strings.SplitSeq(pointer.FromEnum(in.TransferMethods), ",") {
 		result = append(result, m)
 	}
 
@@ -416,7 +414,7 @@ func expandConditionalAccessConditionSet(in []interface{}) *stable.ConditionalAc
 	}
 
 	if insiderRiskLevel, ok := config["insider_risk_levels"]; ok && insiderRiskLevel.(string) != "" {
-		result.InsiderRiskLevels = pointer.To(stable.ConditionalAccessInsiderRiskLevels(insiderRiskLevel.(string)))
+		result.InsiderRiskLevels = pointer.ToEnum[stable.ConditionalAccessInsiderRiskLevels](insiderRiskLevel.(string))
 	}
 
 	result.Applications = expandConditionalAccessApplications(applications)
@@ -467,10 +465,15 @@ func expandConditionalAccessApplications(in []interface{}) stable.ConditionalAcc
 	includeApplications := config["included_applications"].([]interface{})
 	excludeApplications := config["excluded_applications"].([]interface{})
 	includeUserActions := config["included_user_actions"].([]interface{})
+	filter := config["filter"].([]interface{})
 
 	result.IncludeApplications = tf.ExpandStringSlicePtr(includeApplications)
 	result.ExcludeApplications = tf.ExpandStringSlicePtr(excludeApplications)
 	result.IncludeUserActions = tf.ExpandStringSlicePtr(includeUserActions)
+
+	if len(filter) > 0 {
+		result.ApplicationFilter = expandConditionalAccessFilter(filter)
+	}
 
 	return result
 }
@@ -603,21 +606,21 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 	if cloudAppSecurity := config["cloud_app_security_policy"]; cloudAppSecurity.(string) != "" {
 		result.CloudAppSecurity = &stable.CloudAppSecuritySessionControl{
 			IsEnabled:            nullable.Value(true),
-			CloudAppSecurityType: pointer.To(stable.CloudAppSecuritySessionControlType(cloudAppSecurity.(string))),
+			CloudAppSecurityType: pointer.ToEnum[stable.CloudAppSecuritySessionControlType](cloudAppSecurity.(string)),
 		}
 	}
 
 	if persistentBrowserMode := config["persistent_browser_mode"]; persistentBrowserMode.(string) != "" {
 		result.PersistentBrowser = &stable.PersistentBrowserSessionControl{
 			IsEnabled: nullable.Value(true),
-			Mode:      pointer.To(stable.PersistentBrowserSessionMode(persistentBrowserMode.(string))),
+			Mode:      pointer.ToEnum[stable.PersistentBrowserSessionMode](persistentBrowserMode.(string)),
 		}
 	}
 
 	signInFrequency := stable.SignInFrequencySessionControl{}
 	if frequencyValue := config["sign_in_frequency"].(int); frequencyValue > 0 {
 		signInFrequency.IsEnabled = nullable.Value(true)
-		signInFrequency.Type = pointer.To(stable.SigninFrequencyType(config["sign_in_frequency_period"].(string)))
+		signInFrequency.Type = pointer.ToEnum[stable.SigninFrequencyType](config["sign_in_frequency_period"].(string))
 		signInFrequency.Value = nullable.Value(int64(frequencyValue))
 
 		signInFrequency.AuthenticationType = pointer.To(stable.SignInFrequencyAuthenticationType_PrimaryAndSecondaryAuthentication)
@@ -625,7 +628,7 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 	}
 
 	if authenticationType, ok := config["sign_in_frequency_authentication_type"]; ok && authenticationType.(string) != "" {
-		signInFrequency.AuthenticationType = pointer.To(stable.SignInFrequencyAuthenticationType(authenticationType.(string)))
+		signInFrequency.AuthenticationType = pointer.ToEnum[stable.SignInFrequencyAuthenticationType](authenticationType.(string))
 	}
 
 	if interval, ok := config["sign_in_frequency_interval"]; ok && interval.(string) != "" {
@@ -634,7 +637,7 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 		if authType := config["sign_in_frequency_authentication_type"].(string); authType != "" {
 			signInFrequency.AuthenticationType = pointer.ToEnum[stable.SignInFrequencyAuthenticationType](authType)
 		}
-		signInFrequency.FrequencyInterval = pointer.To(stable.SignInFrequencyInterval(interval.(string)))
+		signInFrequency.FrequencyInterval = pointer.ToEnum[stable.SignInFrequencyInterval](interval.(string))
 	}
 
 	applicationEnforcedRestrictions := config["application_enforced_restrictions_enabled"].(bool)
@@ -650,7 +653,7 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 	}
 
 	// API returns 400 error if signInFrequency is set with all default/zero values
-	if (signInFrequency.IsEnabled.GetOrZero()) ||
+	if signInFrequency.IsEnabled.GetOrZero() ||
 		(signInFrequency.FrequencyInterval != nil && *signInFrequency.FrequencyInterval != stable.SignInFrequencyInterval_TimeBased) ||
 		(signInFrequency.AuthenticationType != nil && *signInFrequency.AuthenticationType != stable.SignInFrequencyAuthenticationType_PrimaryAndSecondaryAuthentication) {
 		result.SignInFrequency = &signInFrequency
@@ -675,7 +678,7 @@ func expandConditionalAccessFilter(in []interface{}) *stable.ConditionalAccessFi
 
 	config := in[0].(map[string]interface{})
 
-	result.Mode = pointer.To(stable.FilterMode(config["mode"].(string)))
+	result.Mode = pointer.ToEnum[stable.FilterMode](config["mode"].(string))
 	result.Rule = pointer.To(config["rule"].(string))
 
 	return &result
@@ -692,7 +695,7 @@ func expandGuestsOrExternalUsers(in []interface{}) *stable.ConditionalAccessGues
 	var guestOrExternalUserTypes *stable.ConditionalAccessGuestOrExternalUserTypes
 	if len(config["guest_or_external_user_types"].([]interface{})) > 0 {
 		values := strings.Join(tf.ExpandStringSlice(config["guest_or_external_user_types"].([]interface{})), ",")
-		guestOrExternalUserTypes = pointer.To(stable.ConditionalAccessGuestOrExternalUserTypes(values))
+		guestOrExternalUserTypes = pointer.ToEnum[stable.ConditionalAccessGuestOrExternalUserTypes](values)
 	}
 
 	result.GuestOrExternalUserTypes = guestOrExternalUserTypes
@@ -742,7 +745,7 @@ func expandCountryNamedLocation(in []interface{}) *stable.CountryNamedLocation {
 	result.IncludeUnknownCountriesAndRegions = pointer.To(includeUnknown.(bool))
 
 	if countryLookupMethodType, ok := config["country_lookup_method"]; ok && countryLookupMethodType.(string) != "" {
-		result.CountryLookupMethod = pointer.To(stable.CountryLookupMethodType(countryLookupMethodType.(string)))
+		result.CountryLookupMethod = pointer.ToEnum[stable.CountryLookupMethodType](countryLookupMethodType.(string))
 	}
 
 	return &result

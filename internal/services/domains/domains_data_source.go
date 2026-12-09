@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package domains
@@ -8,11 +8,13 @@ import (
 	"crypto/sha1"
 	"encoding/base64"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
 	"github.com/glueckkanja/terraform-provider-azuread/internal/sdk"
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/domains/stable/domain"
 )
 
@@ -55,6 +57,10 @@ func (r DomainsDataSource) ResourceType() string {
 	return "azuread_domains"
 }
 
+func (r DomainsDataSource) Description() string {
+	return "Use this data source to access information about existing Domains within Azure Active Directory."
+}
+
 func (r DomainsDataSource) ModelObject() interface{} {
 	return &DomainsDataSourceModel{}
 }
@@ -62,41 +68,41 @@ func (r DomainsDataSource) ModelObject() interface{} {
 func (r DomainsDataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"admin_managed": {
-			Description: "Set to `true` to only return domains whose DNS is managed by Microsoft 365",
+			Description: "Set to `true` to only return domains whose DNS is managed by Microsoft 365.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 		},
 
 		"include_unverified": {
-			Description:   "Set to `true` if unverified Azure AD domains should be included",
+			Description:   "Set to `true` if unverified Azure AD domains should be included.",
 			Type:          pluginsdk.TypeBool,
 			Optional:      true,
 			ConflictsWith: []string{"only_default", "only_initial"}, // default or initial domains have to be verified
 		},
 
 		"only_default": {
-			Description:   "Set to `true` to only return the default domain",
+			Description:   "Set to `true` to only return the default domain.",
 			Type:          pluginsdk.TypeBool,
 			Optional:      true,
 			ConflictsWith: []string{"only_initial", "only_root"},
 		},
 
 		"only_initial": {
-			Description:   "Set to `true` to only return the initial domain, which is your primary Azure Active Directory tenant domain",
+			Description:   "Set to `true` to only return the initial domain, which is your primary Azure Active Directory tenant domain.",
 			Type:          pluginsdk.TypeBool,
 			Optional:      true,
 			ConflictsWith: []string{"only_default", "only_root"},
 		},
 
 		"only_root": {
-			Description:   "Set to `true` to only return verified root domains. Excludes subdomains and unverified domains",
+			Description:   "Set to `true` to only return verified root domains. Excludes subdomains and unverified domains.",
 			Type:          pluginsdk.TypeBool,
 			Optional:      true,
 			ConflictsWith: []string{"only_default", "only_initial"},
 		},
 
 		"supports_services": {
-			Description: "A list of supported services that must be supported by a domain",
+			Description: "A list of supported services that must be supported by a domain.",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Elem: &pluginsdk.Schema{
@@ -109,49 +115,49 @@ func (r DomainsDataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DomainsDataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"domains": {
-			Description: "A list of tenant domains",
+			Description: "A list of tenant domains.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"admin_managed": {
-						Description: "Whether the DNS for the domain is managed by Microsoft 365",
+						Description: "Whether the DNS for the domain is managed by Microsoft 365.",
 						Type:        pluginsdk.TypeBool,
 						Computed:    true,
 					},
 
 					"authentication_type": {
-						Description: "The authentication type of the domain. Possible values include `Managed` or `Federated`",
+						Description: "The authentication type of the domain.",
 						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 
 					"default": {
-						Description: "Whether this is the default domain that is used for user creation",
+						Description: "Whether this is the default domain that is used for user creation.",
 						Type:        pluginsdk.TypeBool,
 						Computed:    true,
 					},
 
 					"domain_name": {
-						Description: "The name of the domain",
+						Description: "The name of the domain.",
 						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 
 					"initial": {
-						Description: "Whether this is the initial domain created by Azure Active Directory",
+						Description: "Whether this is the initial domain created by Azure Active Directory.",
 						Type:        pluginsdk.TypeBool,
 						Computed:    true,
 					},
 
 					"root": {
-						Description: "Whether the domain is a verified root domain (not a subdomain)",
+						Description: "Whether the domain is a verified root domain (not a subdomain).",
 						Type:        pluginsdk.TypeBool,
 						Computed:    true,
 					},
 
 					"supported_services": {
-						Description: "A list of capabilities / services supported by the domain. Possible values include `Email`, `Sharepoint`, `EmailInternalRelayOnly`, `OfficeCommunicationsOnline`, `SharePointDefaultDomain`, `FullRedelegation`, `SharePointPublic`, `OrgIdAuthentication`, `Yammer` and `Intune`",
+						Description: "A list of capabilities / services supported by the domain.",
 						Type:        pluginsdk.TypeList,
 						Computed:    true,
 						Elem: &pluginsdk.Schema{
@@ -160,7 +166,7 @@ func (r DomainsDataSource) Attributes() map[string]*pluginsdk.Schema {
 					},
 
 					"verified": {
-						Description: "Whether the domain has completed domain ownership verification",
+						Description: "Whether the domain has completed domain ownership verification.",
 						Type:        pluginsdk.TypeBool,
 						Computed:    true,
 					},
@@ -214,11 +220,8 @@ func (r DomainsDataSource) Read() sdk.ResourceFunc {
 				if len(state.SupportsServices) > 0 && v.SupportedServices != nil {
 					supported := 0
 					for _, serviceNeeded := range state.SupportsServices {
-						for _, serviceSupported := range *v.SupportedServices {
-							if serviceNeeded == serviceSupported {
-								supported++
-								break
-							}
+						if slices.Contains(*v.SupportedServices, serviceNeeded) {
+							supported++
 						}
 					}
 					if supported < len(state.SupportsServices) {
@@ -229,10 +232,7 @@ func (r DomainsDataSource) Read() sdk.ResourceFunc {
 				if v.Id != nil {
 					domainNames = append(domainNames, *v.Id)
 
-					var authenticationType string
-					if v.AuthenticationType != nil {
-						authenticationType = *v.AuthenticationType
-					}
+					authenticationType := pointer.From(v.AuthenticationType)
 
 					supportedServices := make([]string, 0)
 					if v.SupportedServices != nil {

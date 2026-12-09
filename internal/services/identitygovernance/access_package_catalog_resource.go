@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -28,6 +28,7 @@ const accessPackageCatalogResourceName = "azuread_access_package_catalog"
 
 func accessPackageCatalogResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages an access package catalog within Identity Governance in Azure Active Directory.",
 		CreateContext: accessPackageCatalogResourceCreate,
 		ReadContext:   accessPackageCatalogResourceRead,
 		UpdateContext: accessPackageCatalogResourceUpdate,
@@ -49,28 +50,28 @@ func accessPackageCatalogResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name of the access package catalog",
+				Description:  "The display name of the access package catalog.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Description:  "The description of the access package catalog",
+				Description:  "The description of the access package catalog.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"externally_visible": {
-				Description: "Whether the access packages in this catalog can be requested by users outside the tenant",
+				Description: "Whether the access packages in this catalog can be requested by users outside the tenant.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     true,
 			},
 
 			"published": {
-				Description: "Whether the access packages in this catalog are available for management",
+				Description: "Whether the access packages in this catalog are available for management.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     true,
@@ -102,6 +103,9 @@ func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.Resour
 	catalog := resp.Model
 	if catalog == nil {
 		return tf.ErrorDiagF(errors.New("model was nil"), "Creating access package catalog")
+	}
+	if catalog.Id == nil {
+		return tf.ErrorDiagF(errors.New("model ID was nil"), "Creating access package catalog")
 	}
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(*catalog.Id)
@@ -158,10 +162,7 @@ func accessPackageCatalogResourceRead(ctx context.Context, d *pluginsdk.Resource
 		return tf.ErrorDiagF(errors.New("model was nil"), "Retrieving %s", id)
 	}
 
-	published := false
-	if strings.EqualFold(catalog.CatalogStatus.GetOrZero(), CatalogStatusPublished) {
-		published = true
-	}
+	published := strings.EqualFold(catalog.CatalogStatus.GetOrZero(), CatalogStatusPublished)
 
 	tf.Set(d, "display_name", catalog.DisplayName.GetOrZero())
 	tf.Set(d, "description", catalog.Description.GetOrZero())

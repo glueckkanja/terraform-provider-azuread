@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -51,8 +51,7 @@ func ValidateRedirectUrisID(input interface{}, key string) (warnings []string, e
 		return
 	}
 
-	_, err := ParseRedirectUrisID(v)
-	if err != nil {
+	if _, err := ParseRedirectUrisID(v); err != nil {
 		errors = append(errors, err)
 		return
 	}

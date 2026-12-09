@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -58,8 +58,7 @@ func ValidatePrivilegedAccessGroupScheduleID(input interface{}, key string) (war
 		return
 	}
 
-	_, err := ParsePrivilegedAccessGroupScheduleID(v)
-	if err != nil {
+	if _, err := ParsePrivilegedAccessGroupScheduleID(v); err != nil {
 		errors = append(errors, err)
 	}
 
@@ -71,5 +70,5 @@ func (id *PrivilegedAccessGroupScheduleId) ID() string {
 }
 
 func (id *PrivilegedAccessGroupScheduleId) String() string {
-	return fmt.Sprintf("Privileged Access Group Assigment Schedule ID: %q", id.ID())
+	return fmt.Sprintf("Privileged Access Group Assignment Schedule ID: %q", id.ID())
 }

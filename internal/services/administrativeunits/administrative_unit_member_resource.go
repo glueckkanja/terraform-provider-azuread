@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package administrativeunits
@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -25,6 +26,7 @@ import (
 
 func administrativeUnitMemberResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a single administrative unit membership within Azure Active Directory.",
 		CreateContext: administrativeUnitMemberResourceCreate,
 		ReadContext:   administrativeUnitMemberResourceRead,
 		DeleteContext: administrativeUnitMemberResourceDelete,
@@ -37,11 +39,11 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryAdministrativeUnitIdMemberID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -51,13 +53,12 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAdministrativeUnitMemberInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAdministrativeUnitMemberInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"administrative_unit_object_id": {
-				Description:      "The object ID of the administrative unit",
+				Description:      "The object ID of the administrative unit you want to add the member to.",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				ForceNew:         true,
@@ -65,7 +66,7 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 			},
 
 			"member_object_id": {
-				Description:      "The object ID of the member",
+				Description:      "The object ID of the user or group you want to add as a member of the administrative unit.",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				ForceNew:         true,

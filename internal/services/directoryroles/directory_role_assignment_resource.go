@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -23,6 +24,7 @@ import (
 
 func directoryRoleAssignmentResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a single directory role assignment within Azure Active Directory.",
 		CreateContext: directoryRoleAssignmentResourceCreate,
 		ReadContext:   directoryRoleAssignmentResourceRead,
 		DeleteContext: directoryRoleAssignmentResourceDelete,
@@ -35,11 +37,11 @@ func directoryRoleAssignmentResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateRoleManagementDirectoryRoleAssignmentID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -49,13 +51,12 @@ func directoryRoleAssignmentResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceDirectoryRoleAssignmentInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceDirectoryRoleAssignmentInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"role_id": {
-				Description:  "The object ID of the directory role for this assignment",
+				Description:  "The template ID (in the case of built-in roles) or object ID (in the case of custom roles) of the directory role you want to assign.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -63,7 +64,7 @@ func directoryRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"principal_object_id": {
-				Description:  "The object ID of the member principal",
+				Description:  "The object ID of the principal for you want to create a role assignment. Supported object types are Users, Groups or Service Principals.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -71,23 +72,23 @@ func directoryRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"app_scope_id": {
-				Description:   "Identifier of the app-specific scope when the assignment scope is app-specific",
+				Description:   "Identifier of the app-specific scope when the assignment scope is app-specific. See [official documentation](https://learn.microsoft.com/graph/api/rbacapplication-post-roleassignments?view=graph-rest-1.0&tabs=http) for example usage.",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				Computed:      true,
 				ForceNew:      true,
-				ConflictsWith: []string{"directory_scope_id"},
 				ValidateFunc:  validation.StringIsNotEmpty,
+				ConflictsWith: []string{"directory_scope_id"},
 			},
 
 			"directory_scope_id": {
-				Description:   "Identifier of the directory object representing the scope of the assignment",
+				Description:   "Identifier of the directory object representing the scope of the assignment. See [official documentation](https://learn.microsoft.com/graph/api/rbacapplication-post-roleassignments?view=graph-rest-1.0&tabs=http) for example usage.",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				Computed:      true,
 				ForceNew:      true,
-				ConflictsWith: []string{"app_scope_id"},
 				ValidateFunc:  validation.StringIsNotEmpty,
+				ConflictsWith: []string{"app_scope_id"},
 			},
 		},
 	}
@@ -135,7 +136,7 @@ func directoryRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.Res
 		return tf.ErrorDiagF(errors.New("context has no deadline"), "Waiting for directory role %q assignment to principal %q to take effect", roleId, principalId)
 	}
 	timeout := time.Until(deadline)
-	_, err = (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+	if _, err = (&pluginsdk.StateChangeConf{
 		Pending:                   []string{"Waiting"},
 		Target:                    []string{"Done"},
 		Timeout:                   timeout,
@@ -151,8 +152,7 @@ func directoryRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.Res
 			}
 			return "stub", "Done", nil
 		},
-	}).WaitForStateContext(ctx)
-	if err != nil {
+	}).WaitForStateContext(ctx); err != nil {
 		return tf.ErrorDiagF(err, "Waiting for role assignment for %q to reflect in directory role %q", principalId, roleId)
 	}
 

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package synchronization
@@ -22,6 +22,7 @@ import (
 
 func synchronizationJobProvisionOnDemandResource() *schema.Resource {
 	return &schema.Resource{
+		Description:   "Manages synchronization job on demand provisioning associated with a Service Principal (enterprise application) within Azure Active Directory.",
 		CreateContext: synchronizationProvisionOnDemandResourceCreate,
 		ReadContext:   synchronizationProvisionOnDemandResourceRead,
 		DeleteContext: synchronizationProvisionOnDemandResourceDelete,
@@ -31,11 +32,9 @@ func synchronizationJobProvisionOnDemandResource() *schema.Resource {
 			Read:   schema.DefaultTimeout(1 * time.Minute),
 			Delete: schema.DefaultTimeout(1 * time.Minute),
 		},
-		SchemaVersion: 0,
-
 		Schema: map[string]*schema.Schema{
 			"service_principal_id": {
-				Description:  "The object ID of the service principal for which this synchronization job should be provisioned",
+				Description:  "The object ID of the Service Principal for which this synchronization job should be provisioned.",
 				Type:         schema.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -91,9 +90,10 @@ func synchronizationJobProvisionOnDemandResource() *schema.Resource {
 			},
 
 			"triggers": {
-				Type:     schema.TypeMap,
-				Optional: true,
-				ForceNew: true,
+				Description: "Map of arbitrary keys and values that, when changed, will trigger a re-invocation.",
+				Type:        schema.TypeMap,
+				Optional:    true,
+				ForceNew:    true,
 				Elem: &schema.Schema{
 					Type: schema.TypeString,
 				},

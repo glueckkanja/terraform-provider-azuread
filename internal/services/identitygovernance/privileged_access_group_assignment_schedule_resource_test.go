@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance_test
@@ -50,7 +50,7 @@ func TestAccPrivilegedAccessGroupAssignmentSchedule_owner(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.owner(data),
+			Config: r.owner(data, "P30D", "required"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				// There is a minimum life of 5 minutes for a schedule request to exist.
@@ -60,8 +60,15 @@ func TestAccPrivilegedAccessGroupAssignmentSchedule_owner(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
+		{
+			Config: r.owner(data, "P45D", "updated justification"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				helpers.SleepCheck(5*time.Minute+15*time.Second),
+			),
+		},
+		data.ImportStep(),
 	})
-
 }
 
 func (PrivilegedAccessGroupAssignmentScheduleResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
@@ -90,7 +97,7 @@ func (PrivilegedAccessGroupAssignmentScheduleResource) member(data acceptance.Te
 provider "azuread" {}
 
 resource "azuread_group" "pam" {
-  display_name     = "Privileged Assignment %[1]s"
+  display_name     = "acctest Privileged Assignment %[1]s"
   mail_enabled     = false
   security_enabled = true
 }
@@ -101,7 +108,7 @@ data "azuread_domains" "test" {
 
 resource "azuread_user" "member" {
   user_principal_name = "pam-member-%[1]s@${data.azuread_domains.test.domains.0.domain_name}"
-  display_name        = "PAM Member %[1]s"
+  display_name        = "acctest PAM Member %[1]s"
   password            = "%[2]s"
 }
 
@@ -115,9 +122,11 @@ resource "azuread_privileged_access_group_assignment_schedule" "member" {
 `, data.RandomString, data.RandomPassword, endTime.Format(time.RFC3339))
 }
 
-func (PrivilegedAccessGroupAssignmentScheduleResource) owner(data acceptance.TestData) string {
+func (PrivilegedAccessGroupAssignmentScheduleResource) owner(data acceptance.TestData, duration string, justification string) string {
 	return fmt.Sprintf(`
 provider "azuread" {}
+
+data "azuread_client_config" "current" {}
 
 data "azuread_domains" "test" {
   only_initial = true
@@ -125,34 +134,36 @@ data "azuread_domains" "test" {
 
 resource "azuread_user" "manual_owner" {
   user_principal_name = "pam-eligible-owner-manual-%[1]s@${data.azuread_domains.test.domains.0.domain_name}"
-  display_name        = "PAM Owner (Manual) %[1]s"
+  display_name        = "acctest PAM Owner (Manual) %[1]s"
   password            = "%[2]s"
 }
 
 resource "azuread_group" "pam" {
-  display_name     = "Privileged Assignment %[1]s"
+  display_name     = "acctest Privileged Assignment %[1]s"
   mail_enabled     = false
   security_enabled = true
 
-  owners = [azuread_user.manual_owner.object_id]
+  # Include the current SP as an owner so it has sufficient privileges to
+  # delete the group during test clean-up.
+  owners = [azuread_user.manual_owner.object_id, data.azuread_client_config.current.object_id]
 
   lifecycle {
     ignore_changes = [owners]
   }
 }
 
-resource "azuread_user" "eligibile_owner" {
+resource "azuread_user" "eligible_owner" {
   user_principal_name = "pam-eligible-owner-eligible-%[1]s@${data.azuread_domains.test.domains.0.domain_name}"
-  display_name        = "PAM Owner (Eligible) %[1]s"
+  display_name        = "acctest PAM Owner (Eligible) %[1]s"
   password            = "%[2]s"
 }
 
 resource "azuread_privileged_access_group_assignment_schedule" "owner" {
   group_id        = azuread_group.pam.object_id
-  principal_id    = azuread_user.eligibile_owner.object_id
+  principal_id    = azuread_user.eligible_owner.object_id
   assignment_type = "owner"
-  duration        = "P30D"
-  justification   = "required"
+  duration        = "%[3]s"
+  justification   = "%[4]s"
 }
-`, data.RandomString, data.RandomPassword)
+`, data.RandomString, data.RandomPassword, duration, justification)
 }

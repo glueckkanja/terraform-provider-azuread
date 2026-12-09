@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package synchronization
@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/clients"
@@ -23,6 +24,7 @@ import (
 
 func synchronizationSecretResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages synchronization secrets associated with a Service Principal (enterprise application) within Azure Active Directory.",
 		CreateContext: synchronizationSecretResourceCreate,
 		ReadContext:   synchronizationSecretResourceRead,
 		UpdateContext: synchronizationSecretResourceUpdate,
@@ -37,11 +39,11 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateServicePrincipalID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -51,13 +53,12 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceSynchronizationSecretInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceSynchronizationSecretInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"service_principal_id": {
-				Description:  "The object ID of the service principal for which this synchronization secret should be created",
+				Description:  "The ID of the Service Principal for which this synchronization secrets should be stored.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -65,17 +66,18 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 			},
 
 			"credential": {
-				Type:     pluginsdk.TypeList,
-				Optional: true,
+				Description: "One or more `credential` blocks, each holding the key and value of one secret.",
+				Type:        pluginsdk.TypeList,
+				Optional:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"key": {
-							Description: "Name for this key-value pair.",
+							Description: "The key of the secret.",
 							Type:        pluginsdk.TypeString,
 							Required:    true,
 						},
 						"value": {
-							Description: "Value for this key-value pair.",
+							Description: "The value of the secret.",
 							Type:        pluginsdk.TypeString,
 							Required:    true,
 							Sensitive:   true,

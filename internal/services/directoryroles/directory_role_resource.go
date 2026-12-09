@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -30,8 +30,10 @@ type DirectoryRoleModel struct {
 	TemplateId  string `tfschema:"template_id"`
 }
 
-var _ sdk.Resource = DirectoryRoleResource{}
-var _ sdk.ResourceWithStateMigration = DirectoryRoleResource{}
+var (
+	_ sdk.Resource                   = DirectoryRoleResource{}
+	_ sdk.ResourceWithStateMigration = DirectoryRoleResource{}
+)
 
 type DirectoryRoleResource struct{}
 
@@ -41,6 +43,12 @@ func (r DirectoryRoleResource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 
 func (r DirectoryRoleResource) ResourceType() string {
 	return "azuread_directory_role"
+}
+
+func (r DirectoryRoleResource) Description() string {
+	return "Manages a Directory Role within Azure Active Directory. Directory Roles are also known as Administrator Roles.\n\n" +
+		"Directory Roles are built-in to Azure Active Directory and are immutable. However, by default they are not activated in a tenant (except for the Global Administrator role). This resource ensures a directory role is activated from its associated role template, and exports the object ID of the role, so that role assignments can be made for it.\n\n" +
+		"Once activated, directory roles cannot be deactivated and so this resource does not perform any actions on destroy."
 }
 
 func (r DirectoryRoleResource) ModelObject() interface{} {
@@ -59,24 +67,24 @@ func (r DirectoryRoleResource) StateUpgraders() sdk.StateUpgradeData {
 func (r DirectoryRoleResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"display_name": {
-			Description:      "The display name of the directory role",
+			Description:      "The display name of the directory role to activate.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			Computed:         true,
 			ForceNew:         true,
-			ExactlyOneOf:     []string{"display_name", "template_id"},
-			DiffSuppressFunc: suppress.CaseDifference,
 			ValidateFunc:     validation.StringIsNotEmpty,
+			DiffSuppressFunc: suppress.CaseDifference,
+			ExactlyOneOf:     []string{"display_name", "template_id"},
 		},
 
 		"template_id": {
-			Description:  "The object ID of the template associated with the directory role",
+			Description:  "The object ID of the role template from which to activate the directory role.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Computed:     true,
 			ForceNew:     true,
-			ExactlyOneOf: []string{"display_name", "template_id"},
 			ValidateFunc: validation.IsUUID,
+			ExactlyOneOf: []string{"display_name", "template_id"},
 		},
 	}
 }
@@ -84,13 +92,13 @@ func (r DirectoryRoleResource) Arguments() map[string]*pluginsdk.Schema {
 func (r DirectoryRoleResource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"description": {
-			Description: "The description of the directory role",
+			Description: "The description of the directory role.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"object_id": {
-			Description: "The object ID of the directory role",
+			Description: "The object ID of the directory role.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
@@ -181,8 +189,7 @@ func (r DirectoryRoleResource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving directory role for template ID %q: ID was nil (API error)", templateId)
 			}
 
-			id := stable.NewDirectoryRoleID(*directoryRole.Id)
-			metadata.SetID(id)
+			metadata.SetID(stable.NewDirectoryRoleID(*directoryRole.Id))
 
 			return nil
 		},

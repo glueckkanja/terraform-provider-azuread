@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validation
@@ -6,6 +6,7 @@ package validation
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/glueckkanja/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
@@ -38,7 +39,7 @@ func IsLogoutUrl(i interface{}, k string) (warnings []string, errors []error) {
 
 func IsRedirectUriFunc(urnAllowed bool, allowAllSchemes bool) pluginsdk.SchemaValidateFunc {
 	return func(i interface{}, k string) (warnings []string, errors []error) {
-		// See https://docs.microsoft.com/en-us/azure/active-directory-b2c/tutorial-create-user-flows?pivots=b2c-custom-policy#register-the-proxyidentityexperienceframework-application
+		// See https://learn.microsoft.com/azure/active-directory-b2c/tutorial-create-user-flows?pivots=b2c-custom-policy#register-the-proxyidentityexperienceframework-application
 		var allowedSchemes []string
 		if !allowAllSchemes {
 			allowedSchemes = []string{"http", "https", "ms-appx-web", "brk-multihub"}
@@ -96,10 +97,8 @@ func IsUriFunc(validUriSchemes []string, urnAllowed bool, allowTrailingSlash boo
 			return nil, []error{fmt.Errorf("URI must have a trailing slash when there is no path segment for %q", k)}
 		}
 
-		for _, s := range validUriSchemes {
-			if u.Scheme == s {
-				return nil, nil
-			}
+		if slices.Contains(validUriSchemes, u.Scheme) {
+			return nil, nil
 		}
 
 		return nil, []error{fmt.Errorf("unexpected URI scheme for %q, expected one of: %s", k, strings.Join(validUriSchemes, ", "))}

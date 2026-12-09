@@ -13,7 +13,7 @@ builds:
       - "-trimpath"
 
     ldflags:
-      - -s -w -X "main.version={{.RawVersion}}"
+      - -s -w -X "github.com/glueckkanja/terraform-provider-azuread/version.ProviderVersion={{.RawVersion}}"
     goos:
       - linux
       - darwin
