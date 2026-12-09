@@ -12,15 +12,19 @@ BUG FIXES:
 
 ENHANCEMENTS:
 
-* dependencies: `go` - update to `1.26.11` ([#1969](https://github.com/hashicorp/terraform-provider-azuread/issues/1969), [#1990](https://github.com/hashicorp/terraform-provider-azuread/issues/1990))
-* dependencies: `golang.org/x/crypto` - update to `v0.58.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
-* dependencies: `golang.org/x/mod` - update to `v0.42.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
-* dependencies: `golang.org/x/net` - update to `v0.62.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
-* dependencies: `golang.org/x/sync` - update to `v0.24.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
-* dependencies: `golang.org/x/sys` - update to `v0.49.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
-* dependencies: `golang.org/x/text` - update to `v0.43.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
-* dependencies: `golang.org/x/tools` - update to `v0.52.0` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
-* dependencies: `google.golang.org/protobuf` - update to `v1.36.12` ([#1974](https://github.com/hashicorp/terraform-provider-azuread/issues/1974))
+* dependencies: `go` - update to `1.27.5` (upstream is on `1.26.11`, [#1990](https://github.com/hashicorp/terraform-provider-azuread/issues/1990))
+* dependencies: `golang.org/x/crypto` - update to `v0.60.0`
+* dependencies: `golang.org/x/mod` - update to `v0.43.0`
+* dependencies: `golang.org/x/net` - update to `v0.64.0`
+* dependencies: `golang.org/x/sync` - update to `v0.25.0`
+* dependencies: `golang.org/x/sys` - update to `v0.50.0`
+* dependencies: `golang.org/x/text` - update to `v0.44.0`
+* dependencies: `golang.org/x/tools` - update to `v0.53.0`
+* dependencies: `google.golang.org/protobuf` - update to `v1.36.12`
+* dependencies: `github.com/hashicorp/go-azure-helpers` - update to `v0.83.0`
+* dependencies: `github.com/hashicorp/go-azure-sdk/microsoft-graph` - update to `v0.20261120.1084759`
+* dependencies: `github.com/hashicorp/terraform-plugin-sdk/v2` - update to `v2.41.1`
+* dependencies: `google.golang.org/grpc` - update to `v1.85.1`
 * provider: schema descriptions now match the documentation ([#1985](https://github.com/hashicorp/terraform-provider-azuread/issues/1985), [#1994](https://github.com/hashicorp/terraform-provider-azuread/issues/1994))
 
 ## 3.10.0 (September 24, 2026)
