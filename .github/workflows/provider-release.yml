@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   goreleaser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest-8cpu
     steps:
       - name: Checkout
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
@@ -44,7 +44,9 @@ jobs:
 
       - name: Run GoReleaser
         run: |
-          goreleaser release --clean
+          # Each target peaks at ~5 GB compiling go-azure-sdk common-types with Go 1.27; at the default
+          # parallelism (nproc) the runner runs out of memory and is shut down (exit 143). 4 peaks at ~20 GB of 32 GB.
+          goreleaser release --clean --parallelism 4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
